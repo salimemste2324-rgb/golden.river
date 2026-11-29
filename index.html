@@ -9415,14 +9415,15 @@
             applyRemoteMenu(cloudLegacyData);
             if (serverReady) {
               cloudServerReady = true;
-              cloudGotAnswer = true;
               clearTimeout(cloudConnectTimer);
+              cloudRetryDelay = 1000;
+              clearTimeout(cloudRetryTimer);
+              cloudRetryTimer = null;
               if (hasServerMenuData()) {
                 menuDataUnavailable = false;
                 prepareMenuImagesForOpening();
               } else {
                 setSyncState('empty');
-                resolveMenuDataWaiters(false);
               }
             }
             if (serverReady && isCloudAdmin() && !cloudMigrationInProgress) pushToCloud();
@@ -9432,8 +9433,10 @@
           if (!cloudRemoteItems.products.length && !serverReady) return;
           if (serverReady) {
             cloudServerReady = true;
-            cloudGotAnswer = true;
             clearTimeout(cloudConnectTimer);
+            cloudRetryDelay = 1000;
+            clearTimeout(cloudRetryTimer);
+            cloudRetryTimer = null;
           }
           const remoteData = {
             ...(cloudMetadata || {}),
@@ -9448,7 +9451,6 @@
               prepareMenuImagesForOpening();
             } else {
               setSyncState('empty');
-              resolveMenuDataWaiters(false);
               return;
             }
           }
@@ -9582,24 +9584,35 @@
           renderOverviewStats();
         };
 
-        let cloudGotAnswer = false;
         let cloudServerReady = false;
         let cloudListenersStarted = false;
         let cloudListenerUnsubscribers = [];
+        let cloudRetryTimer = null;
+        let cloudRetryDelay = 1000;
 
         const stopCloudListeners = () => {
           cloudListenerUnsubscribers.splice(0).forEach(unsubscribe => unsubscribe());
           cloudListenersStarted = false;
         };
 
+        const scheduleCloudRetry = () => {
+          if (cloudRetryTimer || !cloudConfigured() || navigator.onLine === false) return;
+          const delay = cloudRetryDelay;
+          cloudRetryDelay = Math.min(cloudRetryDelay * 2, 30000);
+          cloudRetryTimer = window.setTimeout(() => {
+            cloudRetryTimer = null;
+            stopCloudListeners();
+            startCloudSync();
+          }, delay);
+        };
+
         const startCloudSync = () => {
           if (!initCloud()) {
             setSyncState('off');
-            resolveMenuDataWaiters(false);
+            scheduleCloudRetry();
             return;
           }
           if (cloudListenersStarted) return;
-          cloudGotAnswer = false;
           cloudServerReady = false;
           cloudSnapshotSources = { metadata: false, products: false, categories: false };
           cloudMetadata = null;
@@ -9610,9 +9623,10 @@
           // A blocked or slow Firestore connection may not call back. Surface the timeout
           // without guessing whether the API, database, or network is the cause.
           cloudConnectTimer = setTimeout(() => {
-            if (!cloudGotAnswer && ['connecting', 'pending'].includes(state.syncStatus)) {
+            if (!cloudServerReady) {
               setSyncState(navigator.onLine === false ? 'offline' : 'timeout');
-              resolveMenuDataWaiters(false);
+              stopCloudListeners();
+              scheduleCloudRetry();
             }
           }, 12000);
           try {
@@ -9620,10 +9634,6 @@
             cloudListenersStarted = true;
             const metadataUnsubscribe = cloudDb.doc(window.MENU_DOC_PATH).onSnapshot(snapshot => {
               const meta = snapshot.metadata || {};
-              if (!meta.fromCache) {
-                cloudGotAnswer = true;
-                clearTimeout(cloudConnectTimer);
-              }
               const remote = snapshot.exists ? snapshot.data() : {};
               cloudMetadata = remote;
               cloudSnapshotSources.metadata = !meta.fromCache;
@@ -9641,21 +9651,16 @@
               updateCloudReadiness();
             }, error => {
               stopCloudListeners();
-              cloudGotAnswer = true;
               clearTimeout(cloudConnectTimer);
               applyingRemote = false;
               setSyncState(describeCloudError(error));
-              resolveMenuDataWaiters(false);
+              scheduleCloudRetry();
               console.error('[Zakho Menu] Firestore listener error, staying local:', error);
             });
             cloudListenerUnsubscribers.push(metadataUnsubscribe);
             ['products', 'categories'].forEach(field => {
               const unsubscribe = cloudDb.collection(cloudCollectionPath(field)).onSnapshot(snapshot => {
                 const meta = snapshot.metadata || {};
-                if (!meta.fromCache) {
-                  cloudGotAnswer = true;
-                  clearTimeout(cloudConnectTimer);
-                }
                 cloudRemoteItems[field] = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.data().id || doc.id }));
                 cloudCollectionsReady[field] = true;
                 cloudSnapshotSources[field] = !meta.fromCache;
@@ -9664,10 +9669,9 @@
                 updateCloudReadiness();
               }, error => {
                 stopCloudListeners();
-                cloudGotAnswer = true;
                 clearTimeout(cloudConnectTimer);
                 setSyncState(describeCloudError(error));
-                resolveMenuDataWaiters(false);
+                scheduleCloudRetry();
                 console.error(`[Zakho Menu] Firestore ${field} listener failed:`, error);
               });
               cloudListenerUnsubscribers.push(unsubscribe);
@@ -9676,10 +9680,19 @@
             stopCloudListeners();
             clearTimeout(cloudConnectTimer);
             setSyncState(describeCloudError(error));
-            resolveMenuDataWaiters(false);
+            scheduleCloudRetry();
             console.error('[Zakho Menu] Could not start Firestore listeners:', error);
           }
         };
+        window.addEventListener('online', () => {
+          if (cloudRetryTimer) {
+            clearTimeout(cloudRetryTimer);
+            cloudRetryTimer = null;
+          }
+          cloudRetryDelay = 1000;
+          if (!cloudListenersStarted) startCloudSync();
+        });
+        window.addEventListener('offline', () => setSyncState('offline'));
         // ---- end Firebase sync ----
 
 
@@ -9800,19 +9813,13 @@
         const waitForMenuData = () => {
           if (!cloudConfigured() || navigator.onLine === false) return Promise.resolve(false);
           if (menuDataUnavailable) menuDataUnavailable = false;
-          if (cloudServerReady && !hasServerMenuData()) return Promise.resolve(false);
           if (hasServerMenuData() && menuImagesReady) return Promise.resolve(true);
           return new Promise(resolve => {
-            let timeoutId;
             const finish = available => {
-              window.clearTimeout(timeoutId);
               menuDataWaiters = menuDataWaiters.filter(waiter => waiter !== finish);
               resolve(available);
             };
             menuDataWaiters.push(finish);
-            timeoutId = window.setTimeout(() => {
-              if (!hasServerMenuData()) resolveMenuDataWaiters(false);
-            }, 12000);
             if (hasServerMenuData()) prepareMenuImagesForOpening();
             else startCloudSync();
           });
