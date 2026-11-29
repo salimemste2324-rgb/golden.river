@@ -1113,6 +1113,12 @@
         object-fit: cover;
       }
 
+      .product-load-sentinel {
+        grid-column: 1 / -1;
+        min-height: 1px;
+        pointer-events: none;
+      }
+
       table {
         width: 100%;
         border-collapse: collapse;
@@ -2851,13 +2857,19 @@
       body:not(.admin-mode) .menu-grid.list-view .product-card {
         display: grid;
         grid-template-columns: minmax(105px, 34%) minmax(0, 1fr);
-        min-height: 132px;
+        height: 144px;
+        min-height: 144px;
+      }
+
+      body:not(.admin-mode) .menu-grid.list-view .product-card.motion-reveal {
+        translate: 0 0;
+        transition-property: opacity;
       }
 
       body:not(.admin-mode) .menu-grid.list-view .product-image-wrap {
         height: 100%;
         aspect-ratio: auto;
-        min-height: 132px;
+        min-height: 0;
       }
 
       body:not(.admin-mode) .menu-grid.list-view .product-body {
@@ -6737,6 +6749,23 @@
         }
 
         .cinema-interior::before { display: none; }
+
+        body:not(.admin-mode) .page-shell::before,
+        body:not(.admin-mode) .page-shell::after {
+          animation: none;
+          will-change: auto;
+        }
+
+        body:not(.admin-mode) .category-card-icon,
+        body:not(.admin-mode) .category-icon-only,
+        .landing-link-content > i,
+        .landing-phone i,
+        .landing-link-content > i::after,
+        .landing-phone i::after,
+        .developer-credit-name,
+        .menu-items-signature path {
+          animation: none;
+        }
       }
 
       @media (max-width: 640px) {
@@ -9013,6 +9042,7 @@
         let cloudDb = null;
         let cloudAppReady = false;
         let cloudAuth = null;
+        let cloudPersistenceReady = Promise.resolve();
         let applyingRemote = false;
         let cloudPushTimer = null;
 
@@ -9045,6 +9075,15 @@
           if (!initApp()) return false;
           try {
             cloudDb = firebase.firestore();
+            if (typeof cloudDb.enablePersistence === 'function') {
+              cloudPersistenceReady = cloudDb.enablePersistence({ synchronizeTabs: true }).catch(error => {
+                if (error && ['failed-precondition', 'unimplemented'].includes(error.code)) {
+                  console.warn('[Zakho Menu] Firestore offline persistence is unavailable in this browser or tab:', error.message);
+                } else {
+                  console.error('[Zakho Menu] Firestore offline persistence could not be enabled:', error);
+                }
+              });
+            }
             return true;
           } catch (error) {
             console.error('[Zakho Menu] Firestore unavailable, staying local:', error);
@@ -9282,6 +9321,7 @@
         });
 
         let cloudCollectionsReady = { products: false, categories: false };
+        let cloudSnapshotSources = { metadata: false, products: false, categories: false };
         let cloudRemoteItems = { products: [], categories: [] };
         let cloudMetadata = null;
         let cloudLegacyData = null;
@@ -9328,12 +9368,19 @@
 
         const updateCloudReadiness = () => {
           if (!cloudMetadata || !cloudCollectionsReady.products || !cloudCollectionsReady.categories) return;
-          cloudServerReady = true;
-          cloudGotAnswer = true;
-          clearTimeout(cloudConnectTimer);
+          const serverReady = cloudSnapshotSources.metadata
+            && cloudSnapshotSources.products
+            && cloudSnapshotSources.categories;
+          if (serverReady) {
+            cloudServerReady = true;
+            cloudGotAnswer = true;
+            clearTimeout(cloudConnectTimer);
+          } else if (!cloudRemoteItems.products.length || !cloudRemoteItems.categories.length) {
+            return;
+          }
           if (cloudMetadata.storageFormat !== 2 && cloudLegacyData) {
             applyRemoteMenu(cloudLegacyData);
-            if (isCloudAdmin() && !cloudMigrationInProgress) pushToCloud();
+            if (serverReady && isCloudAdmin() && !cloudMigrationInProgress) pushToCloud();
             return;
           }
           const remoteData = {
@@ -9343,6 +9390,7 @@
           };
           delete remoteData.updatedAt;
           applyRemoteMenu(remoteData);
+          if (!serverReady) return;
           if (readLedger().dirty && isCloudAdmin()) pushToCloud();
           else setSyncState('live');
         };
@@ -9468,11 +9516,14 @@
 
         let cloudGotAnswer = false;
         let cloudServerReady = false;
+        let cloudListenersStarted = false;
 
         const startCloudSync = () => {
           if (!initCloud()) { setSyncState('off'); return; }
+          if (cloudListenersStarted) return;
           cloudGotAnswer = false;
           cloudServerReady = false;
+          cloudSnapshotSources = { metadata: false, products: false, categories: false };
           cloudMetadata = null;
           cloudLegacyData = null;
           cloudCollectionsReady = { products: false, categories: false };
@@ -9485,41 +9536,45 @@
               setSyncState(navigator.onLine === false ? 'offline' : 'timeout');
             }
           }, 12000);
-          cloudDb.doc(window.MENU_DOC_PATH).onSnapshot(snapshot => {
-            const meta = snapshot.metadata || {};
-            if (meta.fromCache) {
-              if (meta.hasPendingWrites) setSyncState('pending');
-              else if (navigator.onLine === false) setSyncState('offline');
-              return;
-            }
-            const remote = snapshot.exists ? snapshot.data() : {};
-            cloudMetadata = remote;
-            cloudLegacyData = remote.storageFormat === 2 ? null : (snapshot.exists ? remote : null);
-            updateCloudReadiness();
-          }, error => {
-            cloudGotAnswer = true;
-            clearTimeout(cloudConnectTimer);
-            applyingRemote = false;
-            setSyncState(describeCloudError(error));
-            console.error('[Zakho Menu] Firestore listener error, staying local:', error);
-          });
-          ['products', 'categories'].forEach(field => {
-            cloudDb.collection(cloudCollectionPath(field)).onSnapshot(snapshot => {
+          cloudPersistenceReady.then(() => {
+            if (cloudListenersStarted) return;
+            cloudListenersStarted = true;
+            cloudDb.doc(window.MENU_DOC_PATH).onSnapshot(snapshot => {
               const meta = snapshot.metadata || {};
-              if (meta.fromCache) {
-                if (meta.hasPendingWrites) setSyncState('pending');
-                else if (navigator.onLine === false) setSyncState('offline');
-                return;
-              }
-              cloudRemoteItems[field] = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.data().id || doc.id }));
-              cloudCollectionsReady[field] = true;
+              const remote = snapshot.exists ? snapshot.data() : {};
+              cloudMetadata = remote;
+              cloudSnapshotSources.metadata = !meta.fromCache;
+              cloudLegacyData = remote.storageFormat === 2 ? null : (snapshot.exists ? remote : null);
+              if (meta.fromCache && meta.hasPendingWrites) setSyncState('pending');
+              else if (meta.fromCache && navigator.onLine === false) setSyncState('offline');
               updateCloudReadiness();
             }, error => {
               cloudGotAnswer = true;
               clearTimeout(cloudConnectTimer);
+              applyingRemote = false;
               setSyncState(describeCloudError(error));
-              console.error(`[Zakho Menu] Firestore ${field} listener failed:`, error);
+              console.error('[Zakho Menu] Firestore listener error, staying local:', error);
             });
+            ['products', 'categories'].forEach(field => {
+              cloudDb.collection(cloudCollectionPath(field)).onSnapshot(snapshot => {
+                const meta = snapshot.metadata || {};
+                cloudRemoteItems[field] = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.data().id || doc.id }));
+                cloudCollectionsReady[field] = true;
+                cloudSnapshotSources[field] = !meta.fromCache;
+                if (meta.fromCache && meta.hasPendingWrites) setSyncState('pending');
+                else if (meta.fromCache && navigator.onLine === false) setSyncState('offline');
+                updateCloudReadiness();
+              }, error => {
+                cloudGotAnswer = true;
+                clearTimeout(cloudConnectTimer);
+                setSyncState(describeCloudError(error));
+                console.error(`[Zakho Menu] Firestore ${field} listener failed:`, error);
+              });
+            });
+          }).catch(error => {
+            clearTimeout(cloudConnectTimer);
+            setSyncState(describeCloudError(error));
+            console.error('[Zakho Menu] Could not start Firestore listeners:', error);
           });
         };
         // ---- end Firebase sync ----
@@ -9556,6 +9611,10 @@
         const adminDashboard = document.getElementById('adminDashboard');
         let categoryRevealObserver;
         let productRevealObserver;
+        let productPageObserver;
+        let productsToRender = [];
+        let renderedProductCount = 0;
+        const PRODUCT_RENDER_BATCH_SIZE = 12;
         let categorySwipeStart;
         let suppressProductClickUntil = 0;
         let menuRenderFrame = 0;
@@ -9789,21 +9848,24 @@
           const startingRects = new Map(cards.map(card => [card, card.getBoundingClientRect()]));
           state.menuView = nextView;
           updateMenuViewControls();
-          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            || (nextView === 'list' && document.documentElement.dir === 'rtl')) return;
 
           cards.forEach((card, index) => {
             if (typeof card.animate !== 'function') return;
             const start = startingRects.get(card);
             const end = card.getBoundingClientRect();
             if (!start || !start.width || !start.height || !end.width || !end.height) return;
-            const deltaX = start.left - end.left;
+            const isRtl = document.documentElement.dir === 'rtl';
+            const deltaX = isRtl ? start.right - end.right : start.left - end.left;
             const deltaY = start.top - end.top;
             const scaleX = start.width / end.width;
             const scaleY = start.height / end.height;
             if (Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1 && Math.abs(scaleX - 1) < 0.01 && Math.abs(scaleY - 1) < 0.01) return;
+            const transformOrigin = isRtl ? 'top right' : 'top left';
             card.animate([
-              { transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`, transformOrigin: 'top left' },
-              { transform: 'translate(0, 0) scale(1, 1)', transformOrigin: 'top left' },
+              { transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`, transformOrigin },
+              { transform: 'translate(0, 0) scale(1, 1)', transformOrigin },
             ], {
               duration: 480,
               delay: Math.min(index, 6) * 45,
@@ -9865,23 +9927,118 @@
           });
         };
 
-        const animateProductCards = () => {
-          productRevealObserver?.disconnect();
-          const cards = [...menuGrid.querySelectorAll('.product-card')];
+        const animateProductCards = (cards, startIndex) => {
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
             cards.forEach(card => card.classList.add('is-revealed'));
             return;
           }
-          productRevealObserver = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-              entry.target.classList.toggle('is-revealed', entry.isIntersecting);
-            });
-          }, { rootMargin: '0px 0px -10% 0px', threshold: 0.04 });
+          if (!productRevealObserver) {
+            productRevealObserver = new IntersectionObserver(entries => {
+              entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-revealed');
+                productRevealObserver.unobserve(entry.target);
+              });
+            }, { rootMargin: '0px 0px -10% 0px', threshold: 0.04 });
+          }
           cards.forEach((card, index) => {
-            card.style.setProperty('--reveal-delay', `${index % 2 ? 90 : 0}ms`);
-            card.style.setProperty('--reveal-x', index % 2 === 0 ? '-78px' : '78px');
+            const productIndex = startIndex + index;
+            card.style.setProperty('--reveal-delay', `${productIndex % 2 ? 90 : 0}ms`);
+            card.style.setProperty('--reveal-x', productIndex % 2 === 0 ? '-78px' : '78px');
             productRevealObserver.observe(card);
           });
+        };
+
+        const productCardMarkup = (product, index, categoriesById) => {
+          const category = categoriesById.get(product.categoryId);
+          const name = getLocalizedValue(product.name, state.lang);
+          const description = getLocalizedValue(product.description, state.lang);
+          const categoryName = category ? getCategoryName(category) : '';
+          const badges = [
+            product.featured ? `<span class="badge badge-featured">${translate('featuredText')}</span>` : '',
+            product.popular ? `<span class="badge badge-popular">${translate('popularText')}</span>` : '',
+            product.new ? `<span class="badge badge-new">${translate('newText')}</span>` : '',
+            Number(product.discount || 0) > 0 ? `<span class="badge badge-discount">-${Number(product.discount).toLocaleString('en-US')} IQD</span>` : '',
+            !product.available ? `<span class="badge badge-unavailable">${translate('unavailableText')}</span>` : '',
+          ].filter(Boolean).join('');
+
+          return `
+            <article class="product-card motion-reveal ${product.available ? '' : 'unavailable'}" data-product-id="${product.id}">
+              <div class="product-image-wrap">
+                <img src="${product.image || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80'}" alt="${name}" loading="${index < 2 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80';" />
+              </div>
+              <div class="product-body">
+                <div class="product-topline">
+                  <h3 class="product-name">${name}</h3>
+                </div>
+                <div class="product-action-row">
+                  <span class="product-price">${toCurrency(product.price)}</span>
+                  <button class="product-action-button" type="button" aria-label="View ${name} details" title="View details">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                  </button>
+                </div>
+                ${badges ? `<div class="badge-stack">${badges}</div>` : ''}
+                ${description ? `<p class="product-desc">${description}</p>` : ''}
+                <div class="product-meta">
+                  <span>${categoryName}</span>
+                  <div class="meta-right">
+                    <span>${product.available ? translate('availableText') : translate('unavailableText')}</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        };
+
+        const appendProductBatch = () => {
+          const startIndex = renderedProductCount;
+          const endIndex = Math.min(startIndex + PRODUCT_RENDER_BATCH_SIZE, productsToRender.length);
+          const categoriesById = new Map(state.data.categories.map(category => [category.id, category]));
+          const markup = productsToRender
+            .slice(startIndex, endIndex)
+            .map((product, index) => productCardMarkup(product, startIndex + index, categoriesById))
+            .join('');
+          const fragment = document.createRange().createContextualFragment(markup);
+          const newCards = [...fragment.querySelectorAll('.product-card')];
+          revealLoadedImages(fragment);
+
+          const sentinel = menuGrid.querySelector('.product-load-sentinel');
+          if (sentinel) sentinel.parentNode.insertBefore(fragment, sentinel);
+          else menuGrid.appendChild(fragment);
+          animateProductCards(newCards, startIndex);
+          renderedProductCount = endIndex;
+
+          if (renderedProductCount >= productsToRender.length) {
+            productPageObserver?.disconnect();
+            productPageObserver = null;
+            sentinel?.remove();
+          } else if (productPageObserver && sentinel) {
+            productPageObserver.unobserve(sentinel);
+            productPageObserver.observe(sentinel);
+          }
+        };
+
+        const setupProductBatchRendering = products => {
+          productsToRender = products;
+          renderedProductCount = 0;
+          menuGrid.innerHTML = '';
+          appendProductBatch();
+          if (renderedProductCount >= productsToRender.length) return;
+
+          const sentinel = document.createElement('div');
+          sentinel.className = 'product-load-sentinel';
+          sentinel.setAttribute('aria-hidden', 'true');
+          menuGrid.appendChild(sentinel);
+          if (!('IntersectionObserver' in window)) {
+            while (renderedProductCount < productsToRender.length) appendProductBatch();
+            return;
+          }
+
+          productPageObserver = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) appendProductBatch();
+          }, { rootMargin: '700px 0px' });
+          productPageObserver.observe(sentinel);
         };
 
         const revealLoadedImages = container => {
@@ -10103,6 +10260,12 @@
             cancelAnimationFrame(menuRenderFrame);
             menuRenderFrame = 0;
           }
+          productRevealObserver?.disconnect();
+          productRevealObserver = null;
+          productPageObserver?.disconnect();
+          productPageObserver = null;
+          productsToRender = [];
+          renderedProductCount = 0;
           renderCategoryFilters();
           const selectedCategory = state.data.categories.find(category => (
             category.id === state.selectedCategory
@@ -10121,7 +10284,6 @@
 
           const products = getFilteredProducts();
           if (!products.length) {
-            productRevealObserver?.disconnect();
             menuGrid.innerHTML = '';
             // "Nothing published yet" and "your filter matched nothing" are different
             // messages, so the empty state carries both variants and shows one.
@@ -10132,51 +10294,7 @@
             return;
           }
           emptyState.classList.remove('visible');
-          const categoriesById = new Map(state.data.categories.map(category => [category.id, category]));
-          menuGrid.innerHTML = products.map((product, index) => {
-            const category = categoriesById.get(product.categoryId);
-            const name = getLocalizedValue(product.name, state.lang);
-            const description = getLocalizedValue(product.description, state.lang);
-            const categoryName = category ? getCategoryName(category) : '';
-            const badges = [
-              product.featured ? `<span class="badge badge-featured">${translate('featuredText')}</span>` : '',
-              product.popular ? `<span class="badge badge-popular">${translate('popularText')}</span>` : '',
-              product.new ? `<span class="badge badge-new">${translate('newText')}</span>` : '',
-              Number(product.discount || 0) > 0 ? `<span class="badge badge-discount">-${Number(product.discount).toLocaleString('en-US')} IQD</span>` : '',
-              !product.available ? `<span class="badge badge-unavailable">${translate('unavailableText')}</span>` : '',
-            ].filter(Boolean).join('');
-
-            return `
-              <article class="product-card motion-reveal ${product.available ? '' : 'unavailable'}" data-product-id="${product.id}">
-                <div class="product-image-wrap">
-                  <img src="${product.image || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80'}" alt="${name}" loading="${index < 2 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80';" />
-                </div>
-                <div class="product-body">
-                  <div class="product-topline">
-                    <h3 class="product-name">${name}</h3>
-                  </div>
-                  <div class="product-action-row">
-                    <span class="product-price">${toCurrency(product.price)}</span>
-                    <button class="product-action-button" type="button" aria-label="View ${name} details" title="View details">
-                      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                    </button>
-                  </div>
-                  ${badges ? `<div class="badge-stack">${badges}</div>` : ''}
-                  ${description ? `<p class="product-desc">${description}</p>` : ''}
-                  <div class="product-meta">
-                    <span>${categoryName}</span>
-                    <div class="meta-right">
-                      <span>${product.available ? translate('availableText') : translate('unavailableText')}</span>
-                      <i class="fa-solid fa-arrow-right"></i>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            `;
-          }).join('');
-
-          revealLoadedImages(menuGrid);
-          animateProductCards();
+          setupProductBatchRendering(products);
         };
 
         const scheduleMenuRender = () => {
@@ -10373,10 +10491,11 @@
             cafeLogo.addEventListener('error', showLogoFallback, { once: true });
           }
 
-          // Every visit opens on the cave, then hands over to the menu
-          overlay.classList.remove('hidden');
+          // A QR/deep link is already an explicit menu choice; skip the intro.
+          const directMenuRoute = window.location.hash.startsWith('#menu');
+          overlay.classList.toggle('hidden', directMenuRoute);
           // A #menu URL can scroll the page behind the fixed cave intro.
-          window.scrollTo(0, 0);
+          if (!directMenuRoute) window.scrollTo(0, 0);
 
           const openMenuSection = (button, section) => {
             if (isOpeningMenu) return;
@@ -10389,7 +10508,7 @@
             menuIcon.style.setProperty('--landing-menu-exit-x', `${exitDirection * 78}px`);
             menuIcon.classList.add('is-sliding');
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const animationDelay = reducedMotion ? 20 : 560;
+            const animationDelay = reducedMotion ? 20 : (window.matchMedia('(max-width: 820px)').matches ? 180 : 560);
             window.setTimeout(() => {
               overlay.classList.add('hidden');
               if (!reducedMotion) {
