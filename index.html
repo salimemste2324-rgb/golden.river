@@ -1113,12 +1113,6 @@
         object-fit: cover;
       }
 
-      .product-load-sentinel {
-        grid-column: 1 / -1;
-        min-height: 1px;
-        pointer-events: none;
-      }
-
       table {
         width: 100%;
         border-collapse: collapse;
@@ -6758,11 +6752,6 @@
 
         body:not(.admin-mode) .category-card-icon,
         body:not(.admin-mode) .category-icon-only,
-        .landing-link-content > i,
-        .landing-phone i,
-        .landing-link-content > i::after,
-        .landing-phone i::after,
-        .developer-credit-name,
         .menu-items-signature path {
           animation: none;
         }
@@ -8979,6 +8968,12 @@
           return cached;
         };
 
+        const buildMenuBootstrapCatalog = data => {
+          const catalog = buildLocalMenuCache(data);
+          const size = new Blob([JSON.stringify(catalog)]).size;
+          return size <= 900 * 1024 ? catalog : null;
+        };
+
         const restoreStartupImages = async () => {
           const startupData = state.data;
           const hasInlineImages = ['products', 'categories'].some(field =>
@@ -9042,7 +9037,6 @@
         let cloudDb = null;
         let cloudAppReady = false;
         let cloudAuth = null;
-        let cloudPersistenceReady = Promise.resolve();
         let applyingRemote = false;
         let cloudPushTimer = null;
 
@@ -9076,7 +9070,7 @@
           try {
             cloudDb = firebase.firestore();
             if (typeof cloudDb.enablePersistence === 'function') {
-              cloudPersistenceReady = cloudDb.enablePersistence({ synchronizeTabs: true }).catch(error => {
+              cloudDb.enablePersistence({ synchronizeTabs: true }).catch(error => {
                 if (error && ['failed-precondition', 'unimplemented'].includes(error.code)) {
                   console.warn('[Zakho Menu] Firestore offline persistence is unavailable in this browser or tab:', error.message);
                 } else {
@@ -9211,6 +9205,7 @@
             // Signing in as the admin is often the moment a phone finally gets permission
             // to write — flush whatever the ledger says is still unpublished.
             if (allowed && readLedger().dirty && state.syncStatus !== 'toobig') pushToCloud();
+            else if (allowed && cloudServerReady) publishMenuBootstrapCatalog();
           }, error => {
             state.adminLoggedIn = false;
             state.adminUser = null;
@@ -9366,33 +9361,59 @@
           applyingRemote = false;
         };
 
-        const updateCloudReadiness = () => {
-          if (!cloudMetadata || !cloudCollectionsReady.products || !cloudCollectionsReady.categories) return;
-          const serverReady = cloudSnapshotSources.metadata
-            && cloudSnapshotSources.products
-            && cloudSnapshotSources.categories;
-          if (serverReady) {
-            cloudServerReady = true;
-            cloudGotAnswer = true;
-            clearTimeout(cloudConnectTimer);
-          } else if (!cloudRemoteItems.products.length || !cloudRemoteItems.categories.length) {
+        let bootstrapCatalogPublishInProgress = false;
+        const publishMenuBootstrapCatalog = () => {
+          if (!cloudServerReady || !isCloudAdmin() || readLedger().dirty || bootstrapCatalogPublishInProgress) return;
+          if (cloudMetadata && cloudMetadata.catalogVersion === 1 && cloudMetadata.catalog) return;
+          const catalog = buildMenuBootstrapCatalog(state.data);
+          if (!catalog) {
+            console.warn('[Zakho Menu] Fast menu catalog exceeds the Firestore document size limit.');
             return;
           }
-          if (cloudMetadata.storageFormat !== 2 && cloudLegacyData) {
+          bootstrapCatalogPublishInProgress = true;
+          cloudDb.doc(window.MENU_DOC_PATH).set({ catalogVersion: 1, catalog }, { merge: true })
+            .then(() => {
+              cloudMetadata = { ...(cloudMetadata || {}), catalogVersion: 1, catalog };
+            })
+            .catch(error => {
+              showToast('Fast menu preview not published', 'The full menu is still online, but first-time loading may remain slower.', 'warning');
+              console.error('[Zakho Menu] Could not publish the fast menu catalog:', error);
+            })
+            .finally(() => {
+              bootstrapCatalogPublishInProgress = false;
+            });
+        };
+
+        const updateCloudReadiness = () => {
+          const serverReady = Boolean(cloudMetadata)
+            && cloudSnapshotSources.metadata
+            && cloudSnapshotSources.products
+            && cloudSnapshotSources.categories;
+          if (cloudMetadata && cloudMetadata.storageFormat !== 2 && cloudLegacyData) {
             applyRemoteMenu(cloudLegacyData);
             if (serverReady && isCloudAdmin() && !cloudMigrationInProgress) pushToCloud();
             return;
           }
+          if (!cloudCollectionsReady.products) return;
+          if (!cloudRemoteItems.products.length && !serverReady) return;
+          if (serverReady) {
+            cloudServerReady = true;
+            cloudGotAnswer = true;
+            clearTimeout(cloudConnectTimer);
+          }
           const remoteData = {
             ...(cloudMetadata || {}),
             products: cloudRemoteItems.products,
-            categories: cloudRemoteItems.categories,
+            categories: cloudCollectionsReady.categories ? cloudRemoteItems.categories : state.data.categories,
           };
           delete remoteData.updatedAt;
           applyRemoteMenu(remoteData);
           if (!serverReady) return;
           if (readLedger().dirty && isCloudAdmin()) pushToCloud();
-          else setSyncState('live');
+          else {
+            setSyncState('live');
+            publishMenuBootstrapCatalog();
+          }
         };
 
         // Writes menu items individually so adding products does not grow one giant document.
@@ -9470,10 +9491,13 @@
 
               await writeItems('products');
               await writeItems('categories');
+              const catalog = buildMenuBootstrapCatalog(payload);
               const metadata = {
                 version: 17,
                 storageFormat: 2,
                 settings: payload.settings || {},
+                catalogVersion: catalog ? 1 : 0,
+                catalog,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
               };
               await cloudDb.doc(window.MENU_DOC_PATH).set(metadata);
@@ -9536,17 +9560,29 @@
               setSyncState(navigator.onLine === false ? 'offline' : 'timeout');
             }
           }, 12000);
-          cloudPersistenceReady.then(() => {
+          try {
             if (cloudListenersStarted) return;
             cloudListenersStarted = true;
             cloudDb.doc(window.MENU_DOC_PATH).onSnapshot(snapshot => {
               const meta = snapshot.metadata || {};
+              if (!meta.fromCache) {
+                cloudGotAnswer = true;
+                clearTimeout(cloudConnectTimer);
+              }
               const remote = snapshot.exists ? snapshot.data() : {};
               cloudMetadata = remote;
               cloudSnapshotSources.metadata = !meta.fromCache;
               cloudLegacyData = remote.storageFormat === 2 ? null : (snapshot.exists ? remote : null);
               if (meta.fromCache && meta.hasPendingWrites) setSyncState('pending');
               else if (meta.fromCache && navigator.onLine === false) setSyncState('offline');
+              if (remote.catalogVersion === 1 && remote.catalog
+                && Array.isArray(remote.catalog.products) && Array.isArray(remote.catalog.categories)) {
+                applyRemoteMenu({
+                  ...remote.catalog,
+                  version: remote.version || remote.catalog.version,
+                  storageFormat: remote.storageFormat || remote.catalog.storageFormat,
+                });
+              }
               updateCloudReadiness();
             }, error => {
               cloudGotAnswer = true;
@@ -9558,6 +9594,10 @@
             ['products', 'categories'].forEach(field => {
               cloudDb.collection(cloudCollectionPath(field)).onSnapshot(snapshot => {
                 const meta = snapshot.metadata || {};
+                if (!meta.fromCache) {
+                  cloudGotAnswer = true;
+                  clearTimeout(cloudConnectTimer);
+                }
                 cloudRemoteItems[field] = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.data().id || doc.id }));
                 cloudCollectionsReady[field] = true;
                 cloudSnapshotSources[field] = !meta.fromCache;
@@ -9571,11 +9611,11 @@
                 console.error(`[Zakho Menu] Firestore ${field} listener failed:`, error);
               });
             });
-          }).catch(error => {
+          } catch (error) {
             clearTimeout(cloudConnectTimer);
             setSyncState(describeCloudError(error));
             console.error('[Zakho Menu] Could not start Firestore listeners:', error);
-          });
+          }
         };
         // ---- end Firebase sync ----
 
@@ -9611,10 +9651,6 @@
         const adminDashboard = document.getElementById('adminDashboard');
         let categoryRevealObserver;
         let productRevealObserver;
-        let productPageObserver;
-        let productsToRender = [];
-        let renderedProductCount = 0;
-        const PRODUCT_RENDER_BATCH_SIZE = 12;
         let categorySwipeStart;
         let suppressProductClickUntil = 0;
         let menuRenderFrame = 0;
@@ -9965,7 +10001,7 @@
           return `
             <article class="product-card motion-reveal ${product.available ? '' : 'unavailable'}" data-product-id="${product.id}">
               <div class="product-image-wrap">
-                <img src="${product.image || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80'}" alt="${name}" loading="${index < 2 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80';" />
+                <img src="${product.image || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80'}" alt="${name}" loading="${index < 4 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80';" />
               </div>
               <div class="product-body">
                 <div class="product-topline">
@@ -9991,54 +10027,14 @@
           `;
         };
 
-        const appendProductBatch = () => {
-          const startIndex = renderedProductCount;
-          const endIndex = Math.min(startIndex + PRODUCT_RENDER_BATCH_SIZE, productsToRender.length);
+        const renderProductCards = products => {
           const categoriesById = new Map(state.data.categories.map(category => [category.id, category]));
-          const markup = productsToRender
-            .slice(startIndex, endIndex)
-            .map((product, index) => productCardMarkup(product, startIndex + index, categoriesById))
-            .join('');
+          const markup = products.map((product, index) => productCardMarkup(product, index, categoriesById)).join('');
           const fragment = document.createRange().createContextualFragment(markup);
           const newCards = [...fragment.querySelectorAll('.product-card')];
           revealLoadedImages(fragment);
-
-          const sentinel = menuGrid.querySelector('.product-load-sentinel');
-          if (sentinel) sentinel.parentNode.insertBefore(fragment, sentinel);
-          else menuGrid.appendChild(fragment);
-          animateProductCards(newCards, startIndex);
-          renderedProductCount = endIndex;
-
-          if (renderedProductCount >= productsToRender.length) {
-            productPageObserver?.disconnect();
-            productPageObserver = null;
-            sentinel?.remove();
-          } else if (productPageObserver && sentinel) {
-            productPageObserver.unobserve(sentinel);
-            productPageObserver.observe(sentinel);
-          }
-        };
-
-        const setupProductBatchRendering = products => {
-          productsToRender = products;
-          renderedProductCount = 0;
-          menuGrid.innerHTML = '';
-          appendProductBatch();
-          if (renderedProductCount >= productsToRender.length) return;
-
-          const sentinel = document.createElement('div');
-          sentinel.className = 'product-load-sentinel';
-          sentinel.setAttribute('aria-hidden', 'true');
-          menuGrid.appendChild(sentinel);
-          if (!('IntersectionObserver' in window)) {
-            while (renderedProductCount < productsToRender.length) appendProductBatch();
-            return;
-          }
-
-          productPageObserver = new IntersectionObserver(entries => {
-            if (entries.some(entry => entry.isIntersecting)) appendProductBatch();
-          }, { rootMargin: '700px 0px' });
-          productPageObserver.observe(sentinel);
+          menuGrid.replaceChildren(fragment);
+          animateProductCards(newCards, 0);
         };
 
         const revealLoadedImages = container => {
@@ -10262,10 +10258,6 @@
           }
           productRevealObserver?.disconnect();
           productRevealObserver = null;
-          productPageObserver?.disconnect();
-          productPageObserver = null;
-          productsToRender = [];
-          renderedProductCount = 0;
           renderCategoryFilters();
           const selectedCategory = state.data.categories.find(category => (
             category.id === state.selectedCategory
@@ -10294,7 +10286,7 @@
             return;
           }
           emptyState.classList.remove('visible');
-          setupProductBatchRendering(products);
+          renderProductCards(products);
         };
 
         const scheduleMenuRender = () => {
@@ -11160,7 +11152,7 @@
 
         // Resize uploaded images before storing them with their menu item.
         const IMAGE_BUDGET_CHARS = 120000;
-        const IMAGE_PASSES = [[1200, 0.82], [1000, 0.74], [860, 0.66], [720, 0.58], [600, 0.5]];
+        const IMAGE_PASSES = [[960, 0.82], [800, 0.74], [640, 0.66], [480, 0.58], [360, 0.5]];
 
         const encodeImageAt = (img, maxWidth, quality) => {
           const canvas = document.createElement('canvas');
@@ -11174,7 +11166,10 @@
           canvas.width = Math.max(1, width);
           canvas.height = Math.max(1, height);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          return canvas.toDataURL('image/jpeg', quality);
+          const webp = canvas.toDataURL('image/webp', quality);
+          return webp.startsWith('data:image/webp;')
+            ? webp
+            : canvas.toDataURL('image/jpeg', quality);
         };
 
         const resizeImage = file => new Promise((resolve, reject) => {
