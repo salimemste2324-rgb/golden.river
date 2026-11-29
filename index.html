@@ -9158,7 +9158,8 @@
           notsignedin:  { label: 'Signed out — saved on device',  dot: '#E06A5A', hint: 'Log in to the admin panel to publish changes online.' },
           unauthorized: { label: 'Rules block your writes',       dot: '#E06A5A', hint: 'Publish the admin-only rules in Firebase Console → Firestore Database → Rules.' },
           blocked:      { label: 'Firestore API is disabled',     dot: '#E06A5A', hint: 'Firebase Console → Build → Firestore Database → Create database (or enable the Cloud Firestore API for this project).' },
-          timeout:      { label: 'No answer from Firestore',      dot: '#E06A5A', hint: () => 'The Cloud Firestore API is not switched on for this project yet. Open console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=' + ((window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.projectId) || 'your-project-id') + ', press Enable, wait a minute, then reload this page.' },
+          timeout:      { label: 'No answer from Firestore',      dot: '#E06A5A', hint: 'Firestore did not respond within 12 seconds. Check the connection, database, and API status; this timeout alone does not mean the API is disabled.' },
+          empty:        { label: 'Firestore menu is empty',        dot: '#E06A5A', hint: 'Firestore responded, but returned no products or categories. The customer menu stays closed until data is available.' },
           pending:      { label: 'Edits pending upload',          dot: '#E0A63C', hint: 'Saved on this device, but Firestore has not confirmed them yet. Check the connection — or that the database exists in this Firebase project.' },
           unsynced:     { label: () => { const n = unsyncedCount(); return n ? n + (n === 1 ? ' change not online yet' : ' changes not online yet') : 'Edits not online yet'; }, dot: '#E0A63C', hint: 'These dishes or categories are safe on this device, but the online menu has not accepted them. They are retried automatically and the cloud copy will never delete them.' },
           toobig:       { label: 'Menu item too large to sync',   dot: '#E06A5A', hint: 'One menu item is larger than Firestore allows after photo compression.' },
@@ -9356,6 +9357,8 @@
             storageFormat: remoteData.storageFormat || 0,
           });
           if (!ledger.dirty && signature === lastAppliedCloudSignature) return;
+          menuImagesReady = false;
+          menuImageRevision += 1;
           let mergedRemote = remoteData;
           if (ledger.dirty) {
             const local = state.data || { products: [], categories: [] };
@@ -9414,7 +9417,13 @@
               cloudServerReady = true;
               cloudGotAnswer = true;
               clearTimeout(cloudConnectTimer);
-              resolveMenuDataWaiters(true);
+              if (hasServerMenuData()) {
+                menuDataUnavailable = false;
+                prepareMenuImagesForOpening();
+              } else {
+                setSyncState('empty');
+                resolveMenuDataWaiters(false);
+              }
             }
             if (serverReady && isCloudAdmin() && !cloudMigrationInProgress) pushToCloud();
             return;
@@ -9433,7 +9442,16 @@
           };
           delete remoteData.updatedAt;
           applyRemoteMenu(remoteData);
-          if (serverReady) resolveMenuDataWaiters(true);
+          if (serverReady) {
+            if (hasServerMenuData()) {
+              menuDataUnavailable = false;
+              prepareMenuImagesForOpening();
+            } else {
+              setSyncState('empty');
+              resolveMenuDataWaiters(false);
+              return;
+            }
+          }
           if (!serverReady) return;
           if (readLedger().dirty && isCloudAdmin()) pushToCloud();
           else {
@@ -9567,6 +9585,12 @@
         let cloudGotAnswer = false;
         let cloudServerReady = false;
         let cloudListenersStarted = false;
+        let cloudListenerUnsubscribers = [];
+
+        const stopCloudListeners = () => {
+          cloudListenerUnsubscribers.splice(0).forEach(unsubscribe => unsubscribe());
+          cloudListenersStarted = false;
+        };
 
         const startCloudSync = () => {
           if (!initCloud()) {
@@ -9583,8 +9607,8 @@
           cloudCollectionsReady = { products: false, categories: false };
           cloudRemoteItems = { products: [], categories: [] };
           setSyncState('connecting');
-          // A disabled Cloud Firestore API never calls back — it just hangs. If the server
-          // has not answered in 12s, say so plainly instead of pretending to connect forever.
+          // A blocked or slow Firestore connection may not call back. Surface the timeout
+          // without guessing whether the API, database, or network is the cause.
           cloudConnectTimer = setTimeout(() => {
             if (!cloudGotAnswer && ['connecting', 'pending'].includes(state.syncStatus)) {
               setSyncState(navigator.onLine === false ? 'offline' : 'timeout');
@@ -9594,7 +9618,7 @@
           try {
             if (cloudListenersStarted) return;
             cloudListenersStarted = true;
-            cloudDb.doc(window.MENU_DOC_PATH).onSnapshot(snapshot => {
+            const metadataUnsubscribe = cloudDb.doc(window.MENU_DOC_PATH).onSnapshot(snapshot => {
               const meta = snapshot.metadata || {};
               if (!meta.fromCache) {
                 cloudGotAnswer = true;
@@ -9616,6 +9640,7 @@
               }
               updateCloudReadiness();
             }, error => {
+              stopCloudListeners();
               cloudGotAnswer = true;
               clearTimeout(cloudConnectTimer);
               applyingRemote = false;
@@ -9623,8 +9648,9 @@
               resolveMenuDataWaiters(false);
               console.error('[Zakho Menu] Firestore listener error, staying local:', error);
             });
+            cloudListenerUnsubscribers.push(metadataUnsubscribe);
             ['products', 'categories'].forEach(field => {
-              cloudDb.collection(cloudCollectionPath(field)).onSnapshot(snapshot => {
+              const unsubscribe = cloudDb.collection(cloudCollectionPath(field)).onSnapshot(snapshot => {
                 const meta = snapshot.metadata || {};
                 if (!meta.fromCache) {
                   cloudGotAnswer = true;
@@ -9637,14 +9663,17 @@
                 else if (meta.fromCache && navigator.onLine === false) setSyncState('offline');
                 updateCloudReadiness();
               }, error => {
+                stopCloudListeners();
                 cloudGotAnswer = true;
                 clearTimeout(cloudConnectTimer);
                 setSyncState(describeCloudError(error));
                 resolveMenuDataWaiters(false);
                 console.error(`[Zakho Menu] Firestore ${field} listener failed:`, error);
               });
+              cloudListenerUnsubscribers.push(unsubscribe);
             });
           } catch (error) {
+            stopCloudListeners();
             clearTimeout(cloudConnectTimer);
             setSyncState(describeCloudError(error));
             resolveMenuDataWaiters(false);
@@ -9667,30 +9696,125 @@
         state.lang = readLanguage();
         state.adminLoggedIn = false;
         let menuDataUnavailable = false;
+        let menuImagesReady = false;
+        let menuImageRevision = 0;
+        let menuImagePreparationPromise = null;
         let menuDataWaiters = [];
+        const menuImagePromises = new Map();
+        const menuImageFallback = 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80';
+        const hasServerMenuData = () => {
+          if (!cloudServerReady) return false;
+          const products = cloudMetadata && cloudMetadata.storageFormat !== 2 && cloudLegacyData
+            ? cloudLegacyData.products
+            : cloudRemoteItems.products;
+          const categories = cloudMetadata && cloudMetadata.storageFormat !== 2 && cloudLegacyData
+            ? cloudLegacyData.categories
+            : cloudRemoteItems.categories;
+          return Array.isArray(products) && products.length > 0
+            && Array.isArray(categories) && categories.length > 0
+            && Array.isArray(state.data.products) && state.data.products.length > 0
+            && Array.isArray(state.data.categories) && state.data.categories.length > 0;
+        };
 
         const resolveMenuDataWaiters = available => {
-          if (available) {
-            menuDataUnavailable = false;
-          } else {
-            menuDataUnavailable = true;
-          }
-          menuDataWaiters.splice(0).forEach(resolve => resolve());
+          if (available && (!hasServerMenuData() || !menuImagesReady)) return;
+          if (!available && hasServerMenuData()) return;
+          menuDataUnavailable = !available;
+          menuDataWaiters.splice(0).forEach(resolve => resolve(available));
+        };
+
+        const failMenuImageWaiters = () => {
+          menuImagesReady = false;
+          menuDataUnavailable = true;
+          menuDataWaiters.splice(0).forEach(resolve => resolve(false));
+        };
+
+        const loadMenuImage = source => {
+          if (menuImagePromises.has(source)) return menuImagePromises.get(source);
+          const imagePromise = new Promise(resolve => {
+            const image = new Image();
+            let settled = false;
+            const finish = loaded => {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(timeoutId);
+              resolve(loaded);
+            };
+            const timeoutId = window.setTimeout(() => finish(false), 12000);
+            image.onload = () => {
+              if (typeof image.decode !== 'function') {
+                finish(true);
+                return;
+              }
+              image.decode().then(() => finish(true), () => finish(false));
+            };
+            image.onerror = () => finish(false);
+            image.src = source;
+          });
+          menuImagePromises.set(source, imagePromise);
+          return imagePromise;
+        };
+
+        const prepareMenuImagesForOpening = () => {
+          if (!hasServerMenuData() || !menuDataWaiters.length || menuImagePreparationPromise) return;
+          menuImagePreparationPromise = (async () => {
+            let failedCount = 0;
+            while (true) {
+              const revision = menuImageRevision;
+              let failedThisRound = false;
+              const products = state.data.products || [];
+              const sources = new Set([
+                ...products.map(product => product && product.image).filter(Boolean),
+                ...(state.data.categories || []).map(category => category && category.image).filter(Boolean),
+              ]);
+              const pendingSources = Array.from(sources).filter(source => !menuImagePromises.has(source));
+              let nextSource = 0;
+              await Promise.all(Array.from({ length: Math.min(8, pendingSources.length) }, async () => {
+                while (nextSource < pendingSources.length) {
+                  const source = pendingSources[nextSource];
+                  nextSource += 1;
+                  if (!await loadMenuImage(source)) {
+                    failedCount += 1;
+                    failedThisRound = true;
+                  }
+                }
+              }));
+              if (failedThisRound || products.some(product => !product || !product.image)) {
+                if (!await loadMenuImage(menuImageFallback)) failedCount += 1;
+              }
+              if (revision === menuImageRevision) break;
+            }
+            menuImagesReady = true;
+            if (failedCount) {
+              console.warn(`[Zakho Menu] ${failedCount} menu image(s) could not be loaded before opening.`);
+            }
+            resolveMenuDataWaiters(true);
+          })().catch(error => {
+            console.error('[Zakho Menu] Could not finish preparing menu images:', error);
+            failMenuImageWaiters();
+          }).finally(() => {
+            menuImagePreparationPromise = null;
+          });
         };
 
         const waitForMenuData = () => {
-          if (cloudServerReady || menuDataUnavailable || !cloudConfigured() || navigator.onLine === false) {
-            return Promise.resolve();
-          }
+          if (!cloudConfigured() || navigator.onLine === false) return Promise.resolve(false);
+          if (menuDataUnavailable) menuDataUnavailable = false;
+          if (cloudServerReady && !hasServerMenuData()) return Promise.resolve(false);
+          if (hasServerMenuData() && menuImagesReady) return Promise.resolve(true);
           return new Promise(resolve => {
             let timeoutId;
-            const finish = () => {
+            const finish = available => {
               window.clearTimeout(timeoutId);
               menuDataWaiters = menuDataWaiters.filter(waiter => waiter !== finish);
-              resolve();
+              resolve(available);
             };
             menuDataWaiters.push(finish);
-            timeoutId = window.setTimeout(() => resolveMenuDataWaiters(false), 12000);
+            timeoutId = window.setTimeout(() => {
+              if (!hasServerMenuData()) resolveMenuDataWaiters(false);
+            }, 12000);
+            if (hasServerMenuData()) prepareMenuImagesForOpening();
+            else startCloudSync();
           });
         };
 
@@ -9884,6 +10008,14 @@
         const getCategoryMenuSection = category => category && category.menuSection === 'sweet-hookah' ? 'sweet-hookah' : 'main';
         const getMenuSectionLabel = section => translate(section === 'sweet-hookah' ? 'landingSweetHookah' : 'landingMenuLabel');
         const getMenuSectionRoute = section => section === 'sweet-hookah' ? '#menu/section/sweet-hookah' : '#menu';
+        const hasMenuSectionData = section => {
+          const visibleCategories = state.data.categories.filter(category =>
+            category && category.visible !== false && getCategoryMenuSection(category) === section
+          );
+          if (!visibleCategories.length) return false;
+          const categoryIds = new Set(visibleCategories.map(category => category.id));
+          return state.data.products.some(product => product && categoryIds.has(product.categoryId));
+        };
 
         const getMenuRouteState = () => {
           if (window.location.hash === '#menu/section/sweet-hookah') {
@@ -10544,22 +10676,31 @@
             cafeLogo.addEventListener('error', showLogoFallback, { once: true });
           }
 
-          // A QR/deep link is already an explicit menu choice; skip the intro.
+          // Direct menu links must use the same Firestore readiness gate as landing buttons.
           const directMenuRoute = window.location.hash.startsWith('#menu');
-          overlay.classList.toggle('hidden', directMenuRoute);
-          // A #menu URL can scroll the page behind the fixed cave intro.
+          if (directMenuRoute) overlay.classList.remove('hidden');
+          else if (isAdminRoute()) overlay.classList.add('hidden');
+          else overlay.classList.remove('hidden');
           if (!directMenuRoute) window.scrollTo(0, 0);
 
-          const openMenuSection = async (button, section) => {
+          const openMenuSection = async (button, section, routeOverride) => {
             if (isOpeningMenu) return;
             isOpeningMenu = true;
             menuBtn.disabled = true;
             sweetHookahBtn.disabled = true;
             button.classList.add('is-loading');
             button.setAttribute('aria-busy', 'true');
-            await waitForMenuData();
+            const menuReady = await waitForMenuData();
             button.classList.remove('is-loading');
             button.removeAttribute('aria-busy');
+            const requestedSection = routeOverride ? getMenuRouteState().menuSection : section;
+            if (!menuReady || !hasMenuSectionData(requestedSection)) {
+              isOpeningMenu = false;
+              menuBtn.disabled = false;
+              sweetHookahBtn.disabled = false;
+              showToast('Menu not ready', 'The menu is waiting for products and categories from Firestore. Please try again.', 'warning');
+              return;
+            }
             overlay.classList.add('is-leaving');
             const exitDirection = state.lang === 'en' ? 1 : -1;
             const menuIcon = button.querySelector('.landing-menu-icon');
@@ -10573,7 +10714,7 @@
                 document.body.classList.add('menu-arriving');
                 window.setTimeout(() => document.body.classList.remove('menu-arriving'), 1200);
               }
-              const route = getMenuSectionRoute(section);
+              const route = routeOverride || getMenuSectionRoute(section);
               if (window.location.hash === route) renderApplicationRoute();
               else navigateMenuRoute(route);
             }, animationDelay);
@@ -10660,6 +10801,12 @@
           };
 
           window.updateLandingContent();
+          if (directMenuRoute) {
+            const route = window.location.hash;
+            const section = route === '#menu/section/sweet-hookah' ? 'sweet-hookah' : 'main';
+            const button = section === 'sweet-hookah' ? sweetHookahBtn : menuBtn;
+            void openMenuSection(button, section, route);
+          }
         };
 
         const fillCategorySelect = () => {
