@@ -4679,6 +4679,25 @@
         gap: 0.75rem;
       }
 
+      .landing-primary-btn.is-loading > .fa-arrow-right {
+        display: none;
+      }
+
+      .landing-primary-btn.is-loading::after {
+        content: '';
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: landing-menu-spinner 0.75s linear infinite;
+      }
+
+      @keyframes landing-menu-spinner {
+        to { transform: rotate(360deg); }
+      }
+
       .landing-menu-icon {
         display: inline-block;
         transform: translateX(0);
@@ -9391,6 +9410,12 @@
             && cloudSnapshotSources.categories;
           if (cloudMetadata && cloudMetadata.storageFormat !== 2 && cloudLegacyData) {
             applyRemoteMenu(cloudLegacyData);
+            if (serverReady) {
+              cloudServerReady = true;
+              cloudGotAnswer = true;
+              clearTimeout(cloudConnectTimer);
+              resolveMenuDataWaiters(true);
+            }
             if (serverReady && isCloudAdmin() && !cloudMigrationInProgress) pushToCloud();
             return;
           }
@@ -9408,6 +9433,7 @@
           };
           delete remoteData.updatedAt;
           applyRemoteMenu(remoteData);
+          if (serverReady) resolveMenuDataWaiters(true);
           if (!serverReady) return;
           if (readLedger().dirty && isCloudAdmin()) pushToCloud();
           else {
@@ -9543,7 +9569,11 @@
         let cloudListenersStarted = false;
 
         const startCloudSync = () => {
-          if (!initCloud()) { setSyncState('off'); return; }
+          if (!initCloud()) {
+            setSyncState('off');
+            resolveMenuDataWaiters(false);
+            return;
+          }
           if (cloudListenersStarted) return;
           cloudGotAnswer = false;
           cloudServerReady = false;
@@ -9558,6 +9588,7 @@
           cloudConnectTimer = setTimeout(() => {
             if (!cloudGotAnswer && ['connecting', 'pending'].includes(state.syncStatus)) {
               setSyncState(navigator.onLine === false ? 'offline' : 'timeout');
+              resolveMenuDataWaiters(false);
             }
           }, 12000);
           try {
@@ -9589,6 +9620,7 @@
               clearTimeout(cloudConnectTimer);
               applyingRemote = false;
               setSyncState(describeCloudError(error));
+              resolveMenuDataWaiters(false);
               console.error('[Zakho Menu] Firestore listener error, staying local:', error);
             });
             ['products', 'categories'].forEach(field => {
@@ -9608,12 +9640,14 @@
                 cloudGotAnswer = true;
                 clearTimeout(cloudConnectTimer);
                 setSyncState(describeCloudError(error));
+                resolveMenuDataWaiters(false);
                 console.error(`[Zakho Menu] Firestore ${field} listener failed:`, error);
               });
             });
           } catch (error) {
             clearTimeout(cloudConnectTimer);
             setSyncState(describeCloudError(error));
+            resolveMenuDataWaiters(false);
             console.error('[Zakho Menu] Could not start Firestore listeners:', error);
           }
         };
@@ -9632,6 +9666,33 @@
         state.data = getParsedData();
         state.lang = readLanguage();
         state.adminLoggedIn = false;
+        let menuDataUnavailable = false;
+        let menuDataWaiters = [];
+
+        const resolveMenuDataWaiters = available => {
+          if (available) {
+            menuDataUnavailable = false;
+          } else {
+            menuDataUnavailable = true;
+          }
+          menuDataWaiters.splice(0).forEach(resolve => resolve());
+        };
+
+        const waitForMenuData = () => {
+          if (cloudServerReady || menuDataUnavailable || !cloudConfigured() || navigator.onLine === false) {
+            return Promise.resolve();
+          }
+          return new Promise(resolve => {
+            let timeoutId;
+            const finish = () => {
+              window.clearTimeout(timeoutId);
+              menuDataWaiters = menuDataWaiters.filter(waiter => waiter !== finish);
+              resolve();
+            };
+            menuDataWaiters.push(finish);
+            timeoutId = window.setTimeout(() => resolveMenuDataWaiters(false), 12000);
+          });
+        };
 
         const productSearchInput = document.getElementById('productSearch');
         const menuSearchToggle = document.getElementById('menuSearchToggle');
@@ -10489,11 +10550,16 @@
           // A #menu URL can scroll the page behind the fixed cave intro.
           if (!directMenuRoute) window.scrollTo(0, 0);
 
-          const openMenuSection = (button, section) => {
+          const openMenuSection = async (button, section) => {
             if (isOpeningMenu) return;
             isOpeningMenu = true;
             menuBtn.disabled = true;
             sweetHookahBtn.disabled = true;
+            button.classList.add('is-loading');
+            button.setAttribute('aria-busy', 'true');
+            await waitForMenuData();
+            button.classList.remove('is-loading');
+            button.removeAttribute('aria-busy');
             overlay.classList.add('is-leaving');
             const exitDirection = state.lang === 'en' ? 1 : -1;
             const menuIcon = button.querySelector('.landing-menu-icon');
@@ -10576,6 +10642,8 @@
             menuBtn.disabled = false;
             sweetHookahBtn.disabled = false;
             [menuBtn, sweetHookahBtn].forEach(button => {
+              button.classList.remove('is-loading');
+              button.removeAttribute('aria-busy');
               const icon = button.querySelector('.landing-menu-icon');
               icon.classList.remove('is-sliding');
               icon.style.removeProperty('--landing-menu-exit-x');
