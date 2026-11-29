@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -6527,6 +6527,112 @@
         background-size: 180px 180px;
       }
 
+      /* Mid-walk title: Roman lettering and layered gold extrusion echo the
+         restaurant logo. Perspective and every transform are scroll-driven,
+         so reversing the gesture reverses the entire 3D reveal. */
+      .cinema-title {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2em;
+        padding: 0 5vw;
+        opacity: 0;
+        pointer-events: none;
+        color: #e6bd62;
+        direction: ltr;
+        font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(3rem, 7.6vw, 7rem);
+        font-weight: 600;
+        letter-spacing: 0.035em;
+        line-height: 1;
+        text-align: center;
+        text-transform: uppercase;
+        perspective: 1200px;
+        transform-style: preserve-3d;
+        white-space: nowrap;
+        will-change: opacity;
+      }
+
+      .cinema-title::before {
+        position: absolute;
+        inset: 18% 8%;
+        z-index: -1;
+        content: '';
+        opacity: 0.52;
+        background: radial-gradient(ellipse at center, rgba(238, 183, 75, 0.24), rgba(181, 116, 26, 0.08) 38%, rgba(0, 0, 0, 0) 72%);
+        pointer-events: none;
+      }
+
+      .cinema-title-word {
+        position: relative;
+        display: inline-block;
+        isolation: isolate;
+        color: #e2b65d;
+        background: none;
+        -webkit-text-fill-color: #e2b65d;
+        -webkit-text-stroke: 0.55px rgba(75, 42, 7, 0.72);
+        text-shadow:
+          1px 1px 0 #9b661c,
+          2px 2px 0 #875313,
+          3px 3px 0 #74460f,
+          4px 4px 0 #663b0c,
+          5px 5px 0 #593309,
+          6px 6px 0 #4c2b07,
+          7px 8px 10px rgba(0, 0, 0, 0.56),
+          0 1px 0 rgba(255, 232, 164, 0.7);
+        transform-origin: 50% 60%;
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        will-change: transform;
+      }
+
+      /* A second, opaque glyph behind the gradient face supplies the bevel
+         and extrusion without stacking a dozen duplicate DOM nodes. */
+      .cinema-title-word::before {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        color: #65400f;
+        background: none;
+        content: attr(data-text);
+        -webkit-text-fill-color: #65400f;
+        -webkit-text-stroke: 0.5px #3f2508;
+        text-shadow:
+          1px 1px 0 #8b5918,
+          2px 2px 0 #805016,
+          3px 3px 0 #754711,
+          4px 4px 0 #6a3e0e,
+          5px 5px 0 #60370b,
+          6px 6px 0 #563109,
+          7px 7px 0 #4c2b08,
+          8px 8px 0 #422506,
+          9px 10px 12px rgba(0, 0, 0, 0.52),
+          0 0 30px rgba(224, 165, 55, 0.16);
+        transform: translate3d(0.045em, 0.06em, -1px);
+        pointer-events: none;
+      }
+
+      /* The solid gold face above remains visible even in browsers that
+         flatten clipped text during a 3D transform; this layer adds the
+         polished moving highlight where background-clip is supported. */
+      .cinema-title-word::after {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        color: transparent;
+        background: linear-gradient(112deg, rgba(113, 64, 12, 0.15) 0%, rgba(213, 154, 53, 0.28) 17%, rgba(255, 240, 173, 0.95) 34%, rgba(182, 119, 30, 0.2) 49%, rgba(245, 212, 119, 0.8) 63%, rgba(142, 87, 15, 0.18) 82%, rgba(231, 189, 89, 0.42) 100%);
+        background-size: 220% 100%;
+        background-position: var(--cinema-shine, 50% 50%);
+        content: attr(data-text);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        pointer-events: none;
+      }
+
       /* End of the walk: the real cave stays on screen and is gathered into
          a dark vignette, so the menu, socials and phones read on top of it. */
       .cinema-ovation {
@@ -6792,6 +6898,12 @@
         }
 
         .cinema-letterbox span { height: 4.4vh; }
+
+        .cinema-title {
+          gap: 0.16em;
+          font-size: clamp(1.75rem, 9vw, 4.5rem);
+          letter-spacing: 0.02em;
+        }
       }
 
       @media (max-height: 700px) {
@@ -6889,6 +7001,10 @@
         <div class="cinema-interior" id="cinemaInterior"></div>
         <div class="cinema-light" id="cinemaLight"></div>
         <div class="cinema-grade"></div>
+        <div class="cinema-title" id="cinemaTitle" aria-hidden="true">
+          <span class="cinema-title-word" id="cinemaTitleGolden" data-text="GOLDEN">Golden</span>
+          <span class="cinema-title-word" id="cinemaTitleRiver" data-text="RIVER">River</span>
+        </div>
         <div class="cinema-ovation" id="cinemaOvation"></div>
         <div class="cinema-letterbox" id="cinemaLetterbox"><span></span><span></span></div>
       </div>
@@ -12070,6 +12186,9 @@
         const interiorEl = document.getElementById('cinemaInterior');
         const bloomEl = document.getElementById('cinemaBloom');
         const lightEl = document.getElementById('cinemaLight');
+        const titleEl = document.getElementById('cinemaTitle');
+        const titleGolden = document.getElementById('cinemaTitleGolden');
+        const titleRiver = document.getElementById('cinemaTitleRiver');
         const ovationEl = document.getElementById('cinemaOvation');
         const letterbox = Array.prototype.slice.call(document.querySelectorAll('#cinemaLetterbox span'));
         const canvas = document.getElementById('cinemaCanvas');
@@ -12482,6 +12601,7 @@
           // Phones follow the finger more tightly (still eased, never jumpy),
           // so the walk does not feel like it is trailing the gesture.
           const isPhone = window.matchMedia('(max-width: 820px)').matches;
+          let titleViewportWidth = overlay.clientWidth || window.innerWidth;
           const follow = isPhone ? 11.5 : 7.5;
 
           // Writing the same opacity to a full-screen layer every frame still
@@ -12494,7 +12614,8 @@
             if (!seen) { seen = {}; styleCache.set(el, seen); }
             if (seen[prop] === value) return;
             seen[prop] = value;
-            el.style[prop] = value;
+            if (prop.startsWith('--')) el.style.setProperty(prop, value);
+            else el.style[prop] = value;
           };
           let uiShown = -1;
           let uiInert = false;
@@ -12518,6 +12639,29 @@
               const lift = -4 * sstep(0.15, 1, p);
               setStyle(photo, 'transform', `translate3d(0, ${lift.toFixed(2)}%, 0) scale(${zoom.toFixed(4)})`);
             }
+
+            // The logo-style title rises out of the cave in 3D, separates into
+            // two tilted gold faces, then rejoins on the way back. The metallic
+            // highlight travels in the opposite direction on each word.
+            const titleEnter = sstep(0.16, 0.34, p);
+            const titleExit = sstep(0.72, 0.82, p);
+            const titlePose = titleEnter * (1 - titleExit);
+            const titleA = sstep(0.2, 0.34, p) * (1 - titleExit);
+            const titleSplit = sstep(0.3, 0.58, p) * titlePose;
+            const titleSpread = isPhone ? (titleViewportWidth < 420 ? 4.2 : 5.5) : 8.2;
+            const titleShift = titleSpread * titleSplit;
+            const titleDepth = 34 * titlePose;
+            const titleLift = 18 * (1 - titleEnter) - 8 * titleExit;
+            const titleTiltX = -52 * (1 - titleEnter) + 12 * titleExit * (1 - titleExit);
+            const titleTurn = (8 + 9 * titleSplit) * titlePose;
+            const titleScale = 0.82 + 0.18 * titleEnter - 0.08 * titleExit;
+            const titleShine = sstep(0.18, 0.78, p);
+
+            setStyle(titleEl, 'opacity', String(titleA));
+            setStyle(titleGolden, 'transform', `translate3d(${-titleShift.toFixed(2)}vw, ${titleLift.toFixed(2)}px, ${titleDepth.toFixed(2)}px) rotateX(${titleTiltX.toFixed(2)}deg) rotateY(${titleTurn.toFixed(2)}deg) rotateZ(${(-1.8 * titleSplit).toFixed(2)}deg) scale(${titleScale.toFixed(4)})`);
+            setStyle(titleRiver, 'transform', `translate3d(${titleShift.toFixed(2)}vw, ${titleLift.toFixed(2)}px, ${titleDepth.toFixed(2)}px) rotateX(${titleTiltX.toFixed(2)}deg) rotateY(${(-titleTurn).toFixed(2)}deg) rotateZ(${(1.8 * titleSplit).toFixed(2)}deg) scale(${titleScale.toFixed(4)})`);
+            setStyle(titleGolden, '--cinema-shine', `${lerp(15, 85, titleShine).toFixed(1)}% 50%`);
+            setStyle(titleRiver, '--cinema-shine', `${lerp(85, 15, titleShine).toFixed(1)}% 50%`);
 
             setStyle(interiorEl, 'opacity', String(sstep(0.9, 0.975, p)));
             if (!isPhone) {
@@ -12607,6 +12751,7 @@
             // shifts (a phone's URL bar); that stall is what read as lag.
             const gpuResize = force || !vw || Math.abs(w - vw) > 2 || Math.abs(h - vh) > 140;
             vw = w; vh = h;
+            titleViewportWidth = w;
             if (trackEl) trackEl.style.height = Math.round(h * 3) + 'px';
             maxScrollPx = maxScroll();
             if (gpuResize && engine) engine.resize();
