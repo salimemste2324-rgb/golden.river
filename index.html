@@ -13,7 +13,6 @@
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <meta name="theme-color" content="#112820" />
-    <link rel="preload" as="image" href="cave-view.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -4348,6 +4347,16 @@
         transition: opacity 0.34s ease, visibility 0.34s ease;
       }
 
+      .landing-bg-video {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+      }
+
       .landing-overlay::before {
         position: fixed;
         z-index: 1;
@@ -4835,6 +4844,130 @@
         gap: 1.1rem;
         direction: ltr;
       }
+
+      .landing-wifi {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        padding: 0.65rem 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(8px);
+        color: #fff;
+        direction: ltr;
+      }
+
+      .landing-wifi[hidden] { display: none; }
+
+      .landing-wifi > i {
+        color: #7fd4a8;
+        font-size: 1.15rem;
+      }
+
+      .landing-wifi-text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.25;
+      }
+
+      .landing-wifi-name {
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .landing-wifi-pass {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        opacity: 0.85;
+      }
+
+      .landing-wifi-copy {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+        font-size: 0.72rem;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+      }
+
+      .landing-wifi-copy:hover { background: rgba(255, 255, 255, 0.26); }
+      .landing-wifi-copy:active { transform: scale(0.92); }
+      .landing-wifi-copy.is-copied { background: #2e9e6b; }
+
+      .landing-wifi {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        padding: 0.65rem 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(8px);
+        color: #fff;
+        direction: ltr;
+      }
+
+      .landing-wifi[hidden] { display: none; }
+
+      .landing-wifi > i {
+        color: #7fd4a8;
+        font-size: 1.15rem;
+      }
+
+      .landing-wifi-text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.25;
+      }
+
+      .landing-wifi-name {
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .landing-wifi-pass {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        opacity: 0.85;
+      }
+
+      .landing-wifi-copy {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+        font-size: 0.72rem;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+      }
+
+      .landing-wifi-copy:hover { background: rgba(255, 255, 255, 0.26); }
+      .landing-wifi-copy:active { transform: scale(0.92); }
+      .landing-wifi-copy.is-copied { background: #2e9e6b; }
 
       .landing-phones {
         display: flex;
@@ -6993,23 +7126,9 @@
   <body class="ltr">
     <!-- Landing Page Overlay -->
     <div id="landingOverlay" class="landing-overlay">
-      <!-- Cinematic cave entrance: scroll-driven scene layer (decorative) -->
-      <div class="landing-cinema" id="landingCinema" aria-hidden="true">
-        <img class="cinema-photo" id="cinemaPhoto" src="cave-view.jpg" alt="" draggable="false" fetchpriority="high" />
-        <canvas class="cinema-canvas" id="cinemaCanvas"></canvas>
-        <div class="cinema-bloom" id="cinemaBloom"></div>
-        <div class="cinema-interior" id="cinemaInterior"></div>
-        <div class="cinema-light" id="cinemaLight"></div>
-        <div class="cinema-grade"></div>
-        <div class="cinema-title" id="cinemaTitle" aria-hidden="true">
-          <span class="cinema-title-word" id="cinemaTitleGolden" data-text="GOLDEN">Golden</span>
-          <span class="cinema-title-word" id="cinemaTitleRiver" data-text="RIVER">River</span>
-        </div>
-        <div class="cinema-ovation" id="cinemaOvation"></div>
-        <div class="cinema-letterbox" id="cinemaLetterbox"><span></span><span></span></div>
-      </div>
-      <div class="landing-cinema-track" id="cinemaTrack" aria-hidden="true"></div>
-
+      <video class="landing-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="bg-intro.mp4" type="video/mp4" />
+      </video>
       <div class="landing-ui" id="landingUi">
       <!-- Top Header -->
       <div class="landing-header">
@@ -7076,6 +7195,18 @@
 
       <!-- Footer Contact & Pagination -->
       <div class="landing-footer">
+        <div class="landing-wifi" id="landingWifi" hidden>
+          <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+          <div class="landing-wifi-text">
+            <span class="landing-wifi-name" id="landingWifiName"></span>
+            <span class="landing-wifi-pass">
+              <span id="landingWifiPass"></span>
+              <button id="landingWifiCopy" class="landing-wifi-copy" type="button" aria-label="Copy WiFi password" title="Copy">
+                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+              </button>
+            </span>
+          </div>
+        </div>
         <div class="landing-phones">
           <a class="landing-phone" href="tel:07508777868">
             <i class="fa-solid fa-phone-volume" aria-hidden="true"></i>
@@ -7099,12 +7230,6 @@
       </div>
       </div>
       <!-- /.landing-ui — the original landing content, unchanged -->
-
-      <div class="cinema-hint" id="cinemaHint" aria-hidden="true">
-        <span>Scroll into the cave</span>
-        <i></i>
-      </div>
-      <button class="cinema-skip" id="cinemaSkip" type="button" tabindex="-1">Skip intro</button>
     </div>
 
     <div class="page-shell">
@@ -7883,6 +8008,14 @@
                     <label data-i18n="settingLogo">Logo or brand text</label>
                     <input id="settingLogo" type="text" placeholder="Golden River" />
                   </div>
+                  <div class="form-field">
+                    <label data-i18n="settingWifiName">WiFi name</label>
+                    <input id="settingWifiName" type="text" placeholder="GoldenRiver_WiFi" />
+                  </div>
+                  <div class="form-field">
+                    <label data-i18n="settingWifiPassword">WiFi password</label>
+                    <input id="settingWifiPassword" type="text" placeholder="••••••••" />
+                  </div>
                 </div>
 
                 <div class="form-actions mt-4">
@@ -7942,6 +8075,7 @@
       // Find a UID in: Firebase Console → Authentication → Users → (user) → Copy UID.
       window.ADMIN_FIREBASE_UID = "45el7lJ5bbP1bVwgFEpBQKyc1wl2";
     </script>
+    <script type="application/json" id="embedded-menu-data">{"version":17,"storageFormat":2,"settings":{},"products":[{"id":"p-1794412534793","price":15000,"image":"","order":1,"popular":false,"name":{"ar":"اسكالوب دجاج","en":"Chicken Escalope","tr":"Tavuk Şinitzel","bad":"سکالۆپا مریشکێ"},"createdAt":1794412534793,"discount":0,"description":{"tr":"","ar":"","bad":"","en":""},"available":true,"featured":false,"new":false,"categoryId":"western-food"},{"id":"p-1794412687961","new":false,"featured":false,"available":true,"name":{"tr":"Elma Dilim Patates","bad":"پەتاتا وێدجز","ar":"بطاطا ودجز","en":"Potato Wedges"},"discount":0,"popular":false,"order":1,"image":"","categoryId":"western-food","price":5000,"createdAt":1794412687961,"description":{"tr":"","bad":"","ar":"","en":""}},{"id":"p-1794412872543","available":true,"new":false,"name":{"en":"Chicken Jalfrezi","ar":"جلفراى دجاج","bad":"جلفرای مریشک","tr":"Tavuk Jalfrezi"},"price":15000,"popular":false,"image":"","order":1,"discount":0,"featured":false,"createdAt":1794412872543,"description":{"bad":"","tr":"","en":"","ar":""},"categoryId":"western-food"},{"id":"p-1794416990861","available":true,"new":false,"createdAt":1794416990861,"description":{"ar":"","en":"","tr":"","bad":""},"featured":false,"price":20000,"categoryId":"western-food","discount":0,"order":1,"image":"","popular":false,"name":{"en":"Beef Jalfrezi","ar":"جلفراى لحم","bad":"جلفرای گۆشتى","tr":"Et Jalfrezi"}},{"id":"p-1794417204646","featured":false,"popular":false,"categoryId":"western-food","description":{"en":"","ar":"","bad":"","tr":""},"available":true,"discount":0,"new":false,"price":20000,"image":"","order":1,"name":{"ar":"دجاج بالاعشاب","en":"Herb Chicken","bad":"مريشكا ب گژوگيانان","tr":"Otlu Tavuk"},"createdAt":1794417204646},{"id":"p-1794417441221","name":{"ar":"دجاج بالليمون","en":"Lemon Chicken","tr":"Limonlu Tavuk","bad":"مریشک بە لیمۆن"},"popular":false,"categoryId":"western-food","available":true,"price":20000,"image":"","order":1,"discount":0,"description":{"en":"","ar":"","bad":"","tr":""},"new":false,"featured":false,"createdAt":1794417441221},{"id":"p-1794417886693","createdAt":1794417886693,"categoryId":"western-food","order":1,"image":"","price":18000,"name":{"tr":"Tatlı Acı Soslu Tavuk","ar":"دجاج سويت تشيلي","bad":"مریشک ب سۆسی سوییت چیلی","en":"Sweet Chili Chicken"},"new":false,"available":true,"featured":false,"description":{"ar":"","en":"","tr":"","bad":""},"discount":0,"popular":false},{"id":"p-1794418159706","new":false,"available":true,"discount":0,"description":{"en":"","ar":"","bad":"","tr":""},"categoryId":"western-food","price":35000,"name":{"ar":"روبيان جامبو مشوي","en":"Grilled Jumbo Shrimp","bad":"مەیگووی جامبۆی بژارتى","tr":"Izgara Jumbo Karides"},"createdAt":1794418159706,"order":1,"image":"","popular":false,"featured":false},{"id":"p-1794418476168","featured":false,"new":false,"price":25000,"image":"","order":1,"available":true,"discount":0,"name":{"tr":"Dinamit Karides","bad":"مەیگووی داینامایت","en":"Dynamite Shrimp","ar":"روبيان دايناميت"},"popular":false,"categoryId":"western-food","createdAt":1794418476168,"description":{"ar":"","bad":"","en":"","tr":""}},{"id":"p-1794418652538","categoryId":"western-food","description":{"bad":"","tr":"","ar":"","en":""},"new":false,"available":true,"price":25000,"image":"","order":1,"featured":false,"discount":0,"name":{"tr":"Karides Kokteyli","bad":"میگووی کۆکتێل","ar":"روبيان كوكتيل","en":"Shrimp Cocktail"},"popular":false,"createdAt":1794418652538},{"id":"p-1794418840440","categoryId":"western-food","description":{"bad":"","tr":"","ar":"","en":""},"createdAt":1794418840440,"popular":false,"order":1,"image":"","new":false,"price":18000,"available":true,"discount":0,"name":{"en":"Chicken Stroganoff","ar":"ستروغونوف دجاج","tr":"Tavuk Stroganoff","bad":"مریشکا ستروگانۆف"},"featured":false},{"id":"p-1794419323696","new":false,"available":true,"categoryId":"western-food","name":{"tr":"Et Stroganoff","en":"Beef Stroganoff","bad":": ستروگانۆفی گۆشت","ar":"ستروغونوف لحم"},"description":{"bad":"","tr":"","en":"","ar":""},"featured":false,"createdAt":1794419323696,"discount":0,"popular":false,"image":"","order":1,"price":20000},{"id":"p-1794419617473","discount":0,"description":{"tr":"","bad":"","ar":"","en":""},"price":18000,"available":true,"image":"","order":1,"new":false,"popular":false,"categoryId":"western-food","featured":false,"name":{"en":"Grilled Chicken Steak","ar":"ستيك دجاج مشوي","tr":"Izgara Tavuk Biftek","bad":"ستيکین مریشکی بژارتى"},"createdAt":1794419617473},{"id":"p-1794419777339","popular":false,"price":25000,"image":"","order":1,"createdAt":1794419777339,"new":false,"discount":0,"featured":false,"description":{"ar":"","en":"","tr":"","bad":""},"name":{"ar":"ستيك لحم أرشيدوك","en":"Archduke Beef Steak","bad":"ستیکین گۆشتێ ئەرشیدۆک","tr":"Arşidük Et Biftek"},"categoryId":"western-food","available":true},{"id":"p-1794465185893","discount":0,"available":true,"popular":false,"name":{"ar":"ستيك لحم باربكيو","en":"BBQ Beef Steak","bad":"ستیکا گۆشتى باربیکیو","tr":"Soslu Dana Biftek"},"featured":false,"new":false,"image":"","order":1,"createdAt":1794465185893,"description":{"ar":"","en":"","bad":"","tr":""},"price":25000,"categoryId":"western-food"},{"id":"p-1794465483526","featured":false,"categoryId":"western-food","description":{"ar":"","en":"","bad":"","tr":""},"popular":false,"createdAt":1794465483526,"new":false,"price":30000,"name":{"tr":"Mantarlı Dana Biftek","bad":"ستێکا گۆشتێ ماشرومى","en":"Mushroom Beef Steak","ar":"ستيك لحم بالمشروم"},"image":"","order":1,"discount":0,"available":true},{"id":"p-1794465629521","featured":false,"description":{"en":"","ar":"","bad":"","tr":""},"price":20000,"image":"","order":1,"available":true,"discount":0,"name":{"ar":"ستيك وارنوف","en":"Warnov Steak","tr":"Warnov Biftek","bad":"ستیکا وارنۆف"},"popular":false,"new":false,"createdAt":1794465629521,"categoryId":"western-food"},{"id":"p-1794465748708","discount":0,"categoryId":"western-food","name":{"ar":"سمك جوبرا","en":"Jubra Fish","tr":"Jubra Balığı","bad":"ماسیا جوبرا"},"new":false,"createdAt":1794465748708,"featured":false,"available":true,"description":{"bad":"","tr":"","ar":"","en":""},"price":25000,"order":1,"image":"","popular":false},{"id":"p-1794465866386","name":{"bad":"ماسیا سالمۆن","tr":"Somon Balığı","en":"Salmon Fish","ar":"سمك سالمون"},"description":{"bad":"","tr":"","ar":"","en":""},"featured":false,"new":false,"discount":0,"order":1,"image":"","price":35000,"available":true,"popular":false,"categoryId":"western-food","createdAt":1794465866386},{"id":"p-1794466081128","description":{"bad":"","tr":"","ar":"","en":""},"order":1,"image":"","price":20000,"name":{"ar":"سمك مقرمش","bad":"ماسیا کرانچی","en":"Crispy Fish","tr":"Çıtır Balık"},"categoryId":"western-food","available":true,"featured":false,"popular":false,"new":false,"createdAt":1794466081128,"discount":0},{"id":"p-1794466394281","discount":0,"popular":false,"available":true,"featured":false,"categoryId":"western-food","new":false,"description":{"ar":"","en":"","tr":"","bad":""},"order":1,"image":"","price":20000,"createdAt":1794466394281,"name":{"tr":"Kızarmış Orfoz Balığı","en":"Fried Grouper","bad":"ماسیا ھامووری  بژارتـى","ar":"سمك هامور مقلي"}},{"id":"p-1794467308048","discount":0,"new":false,"categoryId":"western-food","createdAt":1794467308048,"popular":false,"featured":false,"description":{"ar":"","en":"","bad":"","tr":""},"price":15000,"available":true,"order":1,"image":"","name":{"tr":"Tavuk Fajita","bad":"فاهیتایا مریشکێ","ar":"فاهيتا دجاج","en":"Chicken Fajita"}},{"id":"p-1794467435389","popular":false,"name":{"ar":"فاهيتا لحم","en":"Beef Fajita","tr":"Dana Etli Fajita","bad":"فاهیتایا گۆشتى"},"available":true,"featured":false,"description":{"tr":"","ar":"","bad":"","en":""},"new":false,"price":20000,"image":"","order":1,"createdAt":1794467435389,"categoryId":"western-food","discount":0},{"id":"p-1794467536670","popular":false,"new":false,"description":{"ar":"","en":"","tr":"","bad":""},"createdAt":1794467536670,"order":1,"image":"","price":20000,"discount":0,"featured":false,"categoryId":"western-food","available":true,"name":{"ar":"فخارة روبيان","en":"Shrimp Casserole","tr":"Güveçte Karides","bad":"مەیگووی فەخارە"}},{"id":"p-1794467721762","categoryId":"western-food","createdAt":1794467721762,"popular":false,"order":1,"image":"","price":15000,"description":{"tr":"","bad":"","ar":"","en":""},"available":true,"discount":0,"name":{"tr":"Ispanak Güveç","bad":"فەخارەی سپیناغێ","ar":"فخارة سبانخ","en":"Spinach Casserole"},"new":false,"featured":false},{"id":"p-1794467971354","featured":false,"price":20000,"image":"","order":1,"categoryId":"western-food","createdAt":1794467971354,"discount":0,"popular":false,"available":true,"new":false,"description":{"ar":"","bad":"","en":"","tr":""},"name":{"en":"Grouper Fish Casserole","ar":"فخارة سمك هامور","bad":"فەخارەی ماسیا ھاموور","tr":"Orfoz Balığı Güveç"}},{"id":"p-1794468135376","createdAt":1794468135376,"discount":0,"new":false,"featured":false,"image":"","order":1,"price":20000,"name":{"ar":"فخارة فطر باللحم","en":"Mushroom and Beef Casserole","tr":"Etli Mantarlı Güveç","bad":"فەخارەی قارچک ب گۆشت"},"available":true,"popular":false,"categoryId":"western-food","description":{"ar":"","en":"","tr":"","bad":""}},{"id":"p-1794468234015","name":{"tr":"Milak Güveç","ar":"فخارة ميلاك","bad":"فەخارەی میلاک","en":"Milak Casserole"},"discount":0,"featured":false,"available":true,"price":15000,"order":1,"image":"","popular":false,"createdAt":1794468234015,"description":{"ar":"","en":"","tr":"","bad":""},"categoryId":"western-food","new":false},{"id":"p-1794468400902","categoryId":"western-food","order":1,"image":"","new":false,"price":5000,"createdAt":1794468400902,"description":{"en":"","ar":"","bad":"","tr":""},"featured":false,"popular":false,"name":{"bad":"فينگەر","tr":"Parmakları","en":"Finger","ar":"فينكر"},"available":true,"discount":0},{"id":"p-1794468507734","name":{"tr":"Şifan Kızartması","bad":"قەليا شڤانا","en":"Shifan Fry","ar":"قلي شفان"},"image":"","order":1,"price":20000,"popular":false,"createdAt":1794468507734,"featured":false,"description":{"tr":"","bad":"","ar":"","en":""},"new":false,"categoryId":"western-food","available":true,"discount":0},{"id":"p-1794468588772","popular":false,"name":{"tr":"Kalamar Tava","bad":"کالیماری","ar":"كاليماري","en":"Calamari"},"description":{"en":"","bad":"","ar":"","tr":""},"createdAt":1794468588772,"categoryId":"western-food","featured":false,"new":false,"available":true,"price":20000,"discount":0,"order":1,"image":""},{"id":"p-1794468703240","featured":false,"popular":false,"description":{"ar":"","en":"","tr":"","bad":""},"categoryId":"western-food","discount":0,"available":true,"new":false,"price":15000,"name":{"bad":"مریشکا کريسپى","tr":"Çıtır Tavuk","en":"Crispy Chicken","ar":"كريسبي دجاج"},"image":"","order":1,"createdAt":1794468703240},{"id":"p-1794468820338","createdAt":1794468820338,"name":{"tr":"Lasan","bad":"لەسان","en":"Tongue","ar":"لسان"},"description":{"en":"","ar":"","tr":"","bad":""},"popular":false,"available":true,"new":false,"featured":false,"discount":0,"price":20000,"categoryId":"western-food","order":1,"image":""},{"id":"p-1794468910270","available":true,"new":false,"discount":0,"name":{"ar":"مكسيكي لحم","en":"Mexican Beef","bad":"گۆشتێ مەکسیکی","tr":"Usulü Dana Eti"},"image":"","order":1,"price":20000,"popular":false,"description":{"bad":"","tr":"","en":"","ar":""},"createdAt":1794468910270,"featured":false,"categoryId":"western-food"},{"id":"p-1794837134905","order":1,"image":"","price":15000,"discount":0,"createdAt":1794837134905,"name":{"en":"Italian Pizza","bad":"پیتزایا ئیتالی","ar":"بيتزا إيطالية","tr":"İtalyan Pizzası"},"popular":false,"featured":false,"categoryId":"pizza","available":true,"description":{"tr":"","bad":"","ar":"","en":""},"new":false},{"id":"p-1794837709622","discount":0,"createdAt":1794837709622,"name":{"ar":"بيتزا بيروني","en":"Birone Pizza","bad":"پیتزایا بیرۆنى","tr":"Birone Pizza"},"new":false,"description":{"bad":"","tr":"","en":"","ar":""},"featured":false,"categoryId":"pizza","price":15000,"order":1,"image":"","available":true,"popular":false},{"id":"p-1794838288500","available":true,"popular":false,"discount":0,"description":{"en":"","ar":"","bad":"","tr":""},"featured":false,"new":false,"price":15000,"createdAt":1794838288500,"image":"","order":1,"categoryId":"pizza","name":{"en":"Vegetable Pizza","ar":"بيتزا خضراوات","tr":"Sebzeli Pizza","bad":"پیتزایا سەوزەوات"}},{"id":"p-1794838499800","price":15000,"order":1,"image":"","new":false,"categoryId":"pizza","popular":false,"available":true,"description":{"en":"","ar":"","tr":"","bad":""},"featured":false,"name":{"en":"Kavurma Pizza","ar":"بيتزا قاورمة","bad":"پیتزایا قاورمە","tr":"Kavurmalı Pizza"},"discount":0,"createdAt":1794838499800},{"id":"p-1794838624722","available":true,"discount":0,"featured":false,"createdAt":1794838624722,"categoryId":"pizza","name":{"en":"Golden River Pizza","ar":"بيتزا جولدن ريفر","bad":"پیتزایا گۆڵدن ڕیڤەر","tr":"Golden River Pizza"},"price":20000,"popular":true,"image":"","order":1,"new":false,"description":{"en":"","ar":"","bad":"","tr":""}},{"id":"p-1794838716725","name":{"bad":"پیتزایا ماگریتا","tr":"Margherita Pizza","en":"Margherita Pizza","ar":"بيتزا مارغريتا"},"featured":false,"popular":false,"categoryId":"pizza","available":true,"discount":0,"description":{"en":"","ar":"","bad":"","tr":""},"createdAt":1794838716725,"new":false,"order":1,"image":"","price":15000},{"id":"p-1794838858313","new":false,"name":{"tr":"Meksika Pizzası","bad":"پیتزایا مەکسیکی","ar":"بيتزا مكسيكية","en":"Mexican Pizza"},"categoryId":"pizza","description":{"bad":"","tr":"","en":"","ar":""},"available":true,"discount":0,"price":15000,"image":"","order":1,"createdAt":1794838858313,"popular":false,"featured":false},{"id":"p-1794841310953","featured":false,"createdAt":1794841310953,"new":false,"description":{"en":"","ar":"","bad":"","tr":""},"discount":0,"popular":false,"order":1,"image":"","available":true,"price":15000,"name":{"ar":"بيدة بالجبن","bad":"پیدەیا پەنیری","en":"Cheese Pide","tr":"Peynirli Pide"},"categoryId":"pizza"},{"id":"p-1794844915521","categoryId":"pizza","name":{"tr":"Golden River Pidesi","bad":"بیدەیا گۆڵدن ڕیڤەر","ar":"بيدة جولدن ريفر","en":"Golden River Pide"},"featured":false,"discount":0,"available":true,"image":"","order":1,"popular":false,"price":20000,"new":false,"description":{"tr":"","ar":"","bad":"","en":""},"createdAt":1794844915521},{"id":"p-1794845026897","popular":false,"new":false,"available":true,"discount":0,"featured":false,"description":{"bad":"","tr":"","en":"","ar":""},"categoryId":"pizza","name":{"bad":"بیدەیا گۆشتی","tr":"Etli Pide","en":"Meat Pide","ar":"بيدة باللحم"},"createdAt":1794845026897,"order":1,"image":"","price":15000},{"id":"p-1794845205886","popular":false,"categoryId":"pizza","available":true,"name":{"tr":"Etli Peynirli Pide","bad":"پیدەیا گۆشت و پەنیر","ar":"بيدة باللحم والجبن","en":"Meat and Cheese Pide"},"order":1,"image":"","featured":false,"price":15000,"discount":0,"description":{"tr":"","en":"","bad":"","ar":""},"new":false,"createdAt":1794845205886},{"id":"p-1794845306456","description":{"ar":"","en":"","tr":"","bad":""},"new":false,"featured":false,"discount":0,"popular":false,"createdAt":1794845306456,"price":15000,"image":"","order":1,"name":{"ar":"بيتزا بالتونة","bad":"پیتزایا تونا","en":"Tuna Pizza","tr":"Ton Balıklı Pizza"},"available":true,"categoryId":"pizza"},{"id":"p-1794845398293","discount":0,"order":1,"image":"","name":{"en":"Meat Flatbread","bad":"گۆشت لەسەر نانی","ar":"لحم بالعجين","tr":"Lahmacun"},"price":10000,"new":false,"createdAt":1794845398293,"description":{"bad":"","tr":"","en":"","ar":""},"popular":false,"featured":false,"available":true,"categoryId":"pizza"},{"id":"p-1794848302558","name":{"tr":"Ayno","bad":"ئه ينو","ar":"اينو","en":"Ayno"},"popular":false,"categoryId":"western-food","new":false,"createdAt":1794848302558,"featured":false,"description":{"ar":"","en":"","tr":"","bad":""},"order":1,"image":"","discount":0,"price":25000,"available":false},{"id":"p-1794848478680","available":true,"new":false,"categoryId":"eastern-food","name":{"en":"Half Portion Fresh Chicken Tashreeb","bad":"تەشريبا مریشکی نيڤ","ar":"تشريب دجاج فريش نصف","tr":"Yarım Porsiyon Taze Tavuk Tirit"},"order":1,"image":"","discount":0,"description":{"tr":"","ar":"","bad":"","en":""},"price":20000,"featured":false,"createdAt":1794848478680,"popular":false},{"id":"p-1794848595225","image":"","order":1,"price":35000,"discount":0,"available":true,"description":{"en":"","ar":"","bad":"","tr":""},"categoryId":"eastern-food","new":false,"name":{"bad":"تەشريبا مريشكى","tr":"Taze Tavuk Tirit","ar":"تشريب دجاج كامل فريش","en":"Fresh Chicken Tashreeb"},"popular":false,"featured":false,"createdAt":1794848595225},{"id":"p-1794849458443","categoryId":"eastern-food","discount":0,"featured":false,"available":true,"description":{"ar":"","en":"","bad":"","tr":""},"name":{"tr":"Etli Tirit","ar":"تشريب لحم زند","bad":"تەشريبا گوشتى","en":"Meat Tashreeb"},"popular":false,"new":false,"order":1,"image":"","createdAt":1794849458443,"price":30000},{"id":"p-1794849634086","name":{"bad":"برنج و مریشک نيڤ","tr":"Yarım Porsiyon Pilav ve Tavuk","en":"Half Portion Rice and Chicken","ar":"تمن ودجاج فريش نصف"},"featured":false,"discount":0,"popular":false,"available":true,"new":false,"description":{"ar":"","en":"","tr":"","bad":""},"categoryId":"eastern-food","createdAt":1794849634086,"image":"","order":1,"price":20000},{"id":"p-1794850257513","name":{"ar":"دجاج فريش كامل","en":"Whole Chicken","tr":"Bütün Tavuk","bad":"مريشكا كامل"},"discount":0,"categoryId":"eastern-food","available":true,"featured":false,"new":false,"price":35000,"description":{"tr":"","en":"","bad":"","ar":""},"order":1,"image":"","createdAt":1794850257513,"popular":false},{"id":"p-1794850400900","featured":false,"name":{"ar":"دجاج جولدن ريفر","bad":"مریشکا گۆڵدن ڕیڤەر","en":"Golden River Chicken","tr":"Golden River Tavuğu"},"available":true,"popular":false,"discount":0,"createdAt":1794850400901,"categoryId":"eastern-food","price":35000,"description":{"ar":"","en":"","bad":"","tr":""},"order":1,"image":"","new":false},{"id":"p-1794850505736","new":false,"featured":false,"createdAt":1794850505736,"categoryId":"eastern-food","order":1,"image":"","price":30000,"discount":0,"description":{"ar":"","en":"","tr":"","bad":""},"popular":false,"available":true,"name":{"en":"Slice meat","ar":"دليمية لحم","tr":"Dilim","bad":"دليميه كوشت"}},{"id":"p-1794850643333","description":{"tr":"","bad":"","ar":"","en":""},"popular":false,"price":50000,"order":1,"image":"","categoryId":"eastern-food","available":true,"name":{"tr":"Dillim","bad":"ديكل","ar":"ديك كوردي","en":"Slicee"},"discount":0,"new":false,"featured":false,"createdAt":1794850643333},{"id":"p-1794850778909","name":{"ar":"ديك رومي","en":"Turkey","tr":"Hindi","bad":"علوك"},"available":true,"popular":false,"new":false,"categoryId":"eastern-food","createdAt":1794850778909,"featured":false,"description":{"bad":"","tr":"","en":"","ar":""},"order":1,"image":"","price":125000,"discount":0},{"id":"p-1794850977814","popular":false,"description":{"bad":"","tr":"","ar":"","en":""},"price":15000,"available":true,"image":"","order":1,"featured":false,"new":false,"name":{"bad":"فخاره قەلى سيلا مریشکی","tr":"Sel Usulü Kızarmış Tavuk","en":"Sel-Style Fried Chicken","ar":"فخاره قلي سيل دجاج"},"createdAt":1794850977814,"categoryId":"eastern-food","discount":0},{"id":"p-1794851084792","available":true,"name":{"bad":"فخاره قەلى سيلا گوشتى","tr":"Sel Usulü Kızarmış Et","en":"Sel-Style Fried Meat","ar":"فخارة قلي سيل لحم"},"popular":false,"new":false,"categoryId":"eastern-food","createdAt":1794851084792,"featured":false,"description":{"bad":"","tr":"","ar":"","en":""},"image":"","order":1,"price":20000,"discount":0},{"id":"p-1794851204063","featured":false,"name":{"bad":"قوزی زەند","tr":"Kuzu İncik","en":"Lamb Shank","ar":"قوزي زند"},"popular":false,"description":{"ar":"","bad":"","en":"","tr":""},"price":25000,"createdAt":1794851204063,"image":"","order":1,"discount":0,"categoryId":"eastern-food","available":true,"new":false},{"id":"p-1794851289446","description":{"en":"","ar":"","bad":"","tr":""},"categoryId":"eastern-food","popular":false,"createdAt":1794851289446,"name":{"en":"Clay Pot Lamb Shank","ar":"قوزي زند فخاري","bad":"قوزی فەخاری زەند","tr":"Güveçte Kuzu İncik"},"price":25000,"order":1,"image":"","featured":false,"discount":0,"available":true,"new":false},{"id":"p-1794851443543","description":{"tr":"","bad":"","en":"","ar":""},"new":false,"discount":0,"featured":false,"available":true,"popular":false,"name":{"ar":"كردن غنم","en":"Sheep Meat","bad":"گۆشتی پەزی","tr":"Koyun Eti"},"image":"","order":1,"categoryId":"eastern-food","price":65000,"createdAt":1794851443543},{"id":"p-1794851698091","createdAt":1794851698091,"categoryId":"eastern-food","popular":false,"name":{"bad":"نيڤ عەلوك و برنج","tr":"Yarım Aluk ve Pilav","en":"Half Aluk with Rice","ar":"نصف علوك و تمن"},"discount":0,"available":true,"new":false,"description":{"bad":"","tr":"","en":"","ar":""},"image":"","order":1,"price":75000,"featured":false},{"id":"p-1794851817238","new":false,"available":true,"order":1,"image":"","price":80000,"featured":false,"discount":0,"createdAt":1794851817238,"description":{"tr":"","bad":"","en":"","ar":""},"categoryId":"eastern-food","popular":false,"name":{"tr":"Kaz","bad":"قاز","ar":"وزة","en":"goose"}},{"id":"p-1794851957081","createdAt":1794851957081,"categoryId":"eastern-food","popular":false,"name":{"tr":"Hebit","ar":"هبيط لحم زند","bad":"هـەبيط","en":"Hebit"},"discount":0,"new":false,"available":true,"description":{"bad":"","tr":"","en":"","ar":""},"order":1,"image":"","price":25000,"featured":false},{"id":"p-1794853369893","description":{"en":"","ar":"","bad":"","tr":""},"name":{"tr":"Keçi peyniri","bad":"بةنير بزنى","en":"Goat cheese","ar":"جبنة ماعز"},"discount":0,"price":5000,"image":"","order":1,"featured":false,"available":true,"new":false,"categoryId":"starters","popular":false,"createdAt":1794853369894},{"id":"p-1794853441556","featured":false,"popular":false,"description":{"ar":"","bad":"","en":"","tr":""},"price":5000,"discount":0,"image":"","order":1,"available":true,"new":false,"name":{"tr":"Ermeni","ar":"أرمني","bad":"ئەرمەنیا","en":"Armenian"},"categoryId":"starters","createdAt":1794853441556},{"id":"p-1794853539684","new":false,"popular":false,"discount":0,"categoryId":"starters","featured":false,"createdAt":1794853539684,"price":5000,"description":{"en":"","ar":"","tr":"","bad":""},"image":"","order":1,"name":{"ar":"أزمة","en":"Crisis","tr":"Kriz","bad":"ئەزمه"},"available":true},{"id":"p-1794853610174","new":false,"available":true,"name":{"ar":"أفوكادو","bad":"ئەڤۆکادۆ","en":"Avocado","tr":"Avokado"},"featured":false,"discount":0,"description":{"tr":"","bad":"","en":"","ar":""},"image":"","order":1,"categoryId":"starters","popular":false,"price":10000,"createdAt":1794853610174},{"id":"p-1794853694411","name":{"en":"Eggplant Dish","ar":"باذنجانية","bad":"بادنجانە","tr":"Patlıcanlı"},"available":true,"description":{"en":"","ar":"","bad":"","tr":""},"categoryId":"starters","popular":false,"new":false,"featured":false,"discount":0,"createdAt":1794853694411,"order":1,"image":"","price":5000},{"id":"p-1794853892238","available":true,"featured":false,"popular":false,"name":{"bad":"باطرش","tr":"Ekşi Bakla","en":"Sour Broad Beans","ar":"باطرش"},"categoryId":"starters","discount":0,"createdAt":1794853892238,"new":false,"price":8000,"image":"","order":1,"description":{"tr":"","ar":"","bad":"","en":""}},{"id":"p-1794853970140","description":{"ar":"","en":"","tr":"","bad":""},"available":true,"categoryId":"starters","featured":false,"popular":false,"price":8000,"image":"","order":1,"name":{"ar":"بحيرات","en":"Lakes","bad":"دەریاچە","tr":"Göller"},"new":false,"createdAt":1794853970140,"discount":0},{"id":"p-1794854141652","new":false,"available":true,"order":1,"image":"","price":5000,"featured":false,"description":{"bad":"","tr":"","en":"","ar":""},"categoryId":"starters","discount":0,"popular":false,"createdAt":1794854141652,"name":{"ar":"بيربينه","bad":"پيرپينه","en":"Beans","tr":"Barbunya"}},{"id":"p-1794854248829","discount":0,"description":{"ar":"","en":"","bad":"","tr":""},"createdAt":1794854248829,"image":"","order":1,"price":5000,"featured":false,"new":false,"name":{"en":"Fava","ar":"بقلي","tr":"Bakla","bad":"بەقلى"},"categoryId":"starters","available":true,"popular":false},{"id":"p-1794854320006","price":8000,"discount":0,"image":"","order":1,"popular":false,"categoryId":"starters","description":{"tr":"","en":"","bad":"","ar":""},"featured":false,"available":true,"name":{"en":"Tabbouleh","ar":"تبولة","bad":"تەبوولە","tr":"Tabbule"},"createdAt":1794854320006,"new":false},{"id":"p-1794854409606","categoryId":"starters","description":{"en":"","bad":"","ar":"","tr":""},"available":true,"featured":false,"discount":0,"popular":false,"name":{"en":"Apple Salad","ar":"تفاحية","bad":"زه لاتا سيڤى","tr":"Elmalı"},"price":5000,"order":1,"image":"","createdAt":1794854409606,"new":false},{"id":"p-1794854492536","name":{"ar":"جاجيك بالخيار","en":"Cucumber Cacık","tr":"Salatalıklı Cacık","bad":"جاجیکی خیار"},"available":true,"description":{"tr":"","bad":"","ar":"","en":""},"new":false,"createdAt":1794854492536,"popular":false,"discount":0,"featured":false,"categoryId":"starters","order":1,"image":"","price":5000},{"id":"p-1794854595199","new":false,"name":{"bad":"پەنیرێ بزنێ","tr":"Keçi Peyniri","en":"Goat Cheese","ar":"جبن الماعز"},"createdAt":1794854595199,"categoryId":"starters","image":"","order":1,"description":{"bad":"","tr":"","ar":"","en":""},"price":10000,"discount":0,"available":true,"popular":false,"featured":false},{"id":"p-1794854764664","new":false,"order":1,"image":"","price":8000,"available":true,"popular":false,"discount":0,"categoryId":"starters","featured":false,"name":{"tr":"Roka","ar":"جرجير","bad":"جهجيـر","en":"Arugula"},"createdAt":1794854764664,"description":{"tr":"","bad":"","ar":"","en":""}},{"id":"p-1794855184524","available":true,"featured":false,"discount":0,"popular":false,"createdAt":1794855184524,"name":{"en":"Turkish Bulgur Köfte","ar":"تشي كفتة","tr":"Çiğ Köfte","bad":"چی کۆفتە"},"price":5000,"order":1,"image":"","description":{"tr":"","bad":"","ar":"","en":""},"categoryId":"starters","new":false},{"id":"p-1794855286071","name":{"ar":"حمص بالطحين","bad":"حوموس ب تحين","en":"Hummus with Flour","tr":"Unlu Humus"},"available":true,"description":{"ar":"","bad":"","en":"","tr":""},"popular":false,"createdAt":1794855286071,"categoryId":"starters","featured":false,"discount":0,"new":false,"image":"","order":1,"price":5000},{"id":"p-1794855356191","description":{"en":"","bad":"","ar":"","tr":""},"new":false,"name":{"bad":"حەیدەری","tr":"Haydari","en":"Haydari (Yogurt Dip)","ar":"حيدري"},"popular":false,"available":true,"featured":false,"image":"","order":1,"price":5000,"discount":0,"categoryId":"starters","createdAt":1794855356192},{"id":"p-1794855700277","description":{"ar":"","en":"","tr":"","bad":""},"createdAt":1794855700277,"popular":false,"categoryId":"starters","available":true,"discount":0,"price":5000,"order":1,"image":"","name":{"tr":"Nar","ar":"رمان","bad":"هنار","en":"Pomegranate"},"new":false,"featured":false},{"id":"p-1794855776931","featured":false,"categoryId":"starters","description":{"en":"","ar":"","tr":"","bad":""},"discount":0,"price":5000,"image":"","order":1,"createdAt":1794855776931,"new":false,"popular":false,"name":{"ar":"رمانية","en":"Pomegranate Salad","tr":"Narlı","bad":"هەناری"},"available":true},{"id":"p-1794855860160","featured":false,"categoryId":"starters","price":8000,"image":"","order":1,"createdAt":1794855860160,"discount":0,"name":{"tr":"Bağdat Salatası","ar":"سلطة بغدادية","bad":"زەڵاتا بەغدادی","en":"Baghdadi Salad"},"description":{"en":"","ar":"","tr":"","bad":""},"popular":false,"new":false,"available":true},{"id":"p-1794855945800","new":false,"name":{"ar":"جوبان سلطة","en":"Shepherd's Salad","bad":"زەڵاتەیا چوپان","tr":"Çoban Salatası"},"createdAt":1794855945800,"categoryId":"starters","popular":false,"discount":0,"featured":false,"available":true,"description":{"en":"","bad":"","ar":"","tr":""},"order":1,"image":"","price":10000},{"id":"p-1794856025521","categoryId":"starters","featured":false,"description":{"en":"","ar":"","bad":"","tr":""},"discount":0,"price":15000,"order":1,"image":"","createdAt":1794856025521,"new":false,"popular":false,"name":{"tr":"Golden River Salatası","bad":"زەڵاتەیا گۆڵدن ڕیڤەر","ar":"سلطة جولدن ريفر","en":"Golden River Salad"},"available":true},{"id":"p-1794856245937","description":{"bad":"","tr":"","en":"","ar":""},"available":true,"featured":false,"createdAt":1794856245937,"image":"","order":1,"name":{"bad":"سپێناخ","tr":"Ispanak","en":"Spinach","ar":"سبانخ"},"new":false,"price":5000,"categoryId":"starters","discount":0,"popular":false},{"id":"p-1794856362462","new":false,"featured":false,"discount":0,"popular":false,"createdAt":1794856362462,"description":{"tr":"","ar":"","bad":"","en":""},"name":{"tr":"Biftek","bad":"ستێک","ar":"ستيك","en":"Steak"},"available":true,"order":1,"image":"","price":13000,"categoryId":"starters"},{"id":"p-1794856444675","featured":false,"categoryId":"starters","available":true,"price":5000,"order":1,"image":"","discount":0,"name":{"tr":"İsviçre Usulü","bad":"سویسری","ar":"سويسري","en":"Swiss Style"},"description":{"bad":"","tr":"","ar":"","en":""},"popular":false,"new":false,"createdAt":1794856444675},{"id":"p-1794856537742","description":{"bad":"","tr":"","en":"","ar":""},"available":true,"new":false,"categoryId":"starters","name":{"en":"Sour Swiss Style","ar":"سويسري حامض","tr":"Ekşi İsviçre Usulü","bad":"سویسری ترش"},"discount":0,"createdAt":1794856537742,"popular":false,"order":1,"image":"","price":5000,"featured":false},{"id":"p-1794856628811","name":{"bad":"سێزەر","tr":"Sezar","en":"Caesar","ar":"سيزر"},"discount":0,"price":10000,"image":"","order":1,"featured":false,"description":{"en":"","bad":"","ar":"","tr":""},"createdAt":1794856628812,"new":false,"popular":false,"categoryId":"starters","available":true},{"id":"p-1794856704322","available":true,"categoryId":"starters","name":{"ar":"شرقي","en":"Eastern Style","bad":"ڕۆژهەڵاتی","tr":"Doğu Usulü"},"description":{"tr":"","ar":"","bad":"","en":""},"popular":false,"discount":0,"createdAt":1794856704322,"price":8000,"order":1,"image":"","new":false,"featured":false},{"id":"p-1794856777829","available":true,"new":false,"categoryId":"starters","name":{"en":"Shiyaf","bad":"شياف","ar":"شياف","tr":"Shiyaf"},"createdAt":1794856777829,"description":{"tr":"","en":"","bad":"","ar":""},"popular":false,"discount":0,"featured":false,"order":1,"image":"","price":8000},{"id":"p-1794856840532","createdAt":1794856840532,"categoryId":"starters","name":{"tr":"Shelim","bad":"شيليم","en":"Shilem","ar":"شوندر"},"available":true,"new":false,"featured":false,"description":{"tr":"","ar":"","bad":"","en":""},"discount":0,"popular":false,"image":"","order":1,"price":5000},{"id":"p-1794856927736","description":{"en":"","ar":"","bad":"","tr":""},"new":false,"name":{"bad":"فەتووش","tr":"Fattuş","ar":"فتوش","en":"Fattoush"},"createdAt":1794856927736,"categoryId":"starters","image":"","order":1,"popular":false,"price":8000,"available":true,"featured":false,"discount":0},{"id":"p-1794857051997","description":{"bad":"","tr":"","ar":"","en":""},"available":true,"new":false,"categoryId":"starters","name":{"tr":"بیبەرا بژارتی","ar":"فلفل مشوي","bad":"közlenmiş biber","en":"Grilled Pepper"},"discount":0,"createdAt":1794857051997,"popular":false,"order":1,"image":"","price":5000,"featured":false},{"id":"p-1794857123582","description":{"bad":"","tr":"","en":"","ar":""},"featured":false,"available":true,"discount":0,"image":"","order":1,"price":5000,"createdAt":1794857123582,"popular":false,"categoryId":"starters","name":{"en":"Cauliflower","ar":"قرنبيط","tr":"Karnabahar","bad":"قەرنەبیت"},"new":false},{"id":"p-1794857243419","discount":0,"price":10000,"popular":false,"categoryId":"starters","image":"","order":1,"available":true,"featured":false,"name":{"en":"Kavurdak (Roasted Meat)","ar":"كاورداخ","bad":"کاوردەخ","tr":"Kavurdak"},"description":{"tr":"","bad":"","ar":"","en":""},"new":false,"createdAt":1794857243419},{"id":"p-1794857324470","name":{"tr":"Soğuk Ciğer","bad":"جگەرا سار","ar":"كبدة باردة","en":"Cold Liver"},"categoryId":"starters","order":1,"image":"","price":10000,"featured":false,"new":false,"discount":0,"createdAt":1794857324470,"popular":false,"description":{"bad":"","tr":"","ar":"","en":""},"available":true},{"id":"p-1794857397532","new":false,"order":1,"image":"","featured":false,"price":5000,"discount":0,"available":true,"popular":false,"categoryId":"starters","description":{"en":"","ar":"","bad":"","tr":""},"name":{"ar":"صحن زيتون","en":"Olive Plate","tr":"Zeytin Tabağı","bad":"زەیتوون"},"createdAt":1794857397532},{"id":"p-1794857471427","categoryId":"starters","new":false,"createdAt":1794857471428,"image":"","order":1,"price":5000,"available":true,"name":{"tr":"Mütebbel","ar":"متبل","bad":"موتەبەل","en":"Mutabbal (Smoky Eggplant Dip)"},"description":{"tr":"","bad":"","en":"","ar":""},"popular":false,"discount":0,"featured":false},{"id":"p-1794857536978","description":{"tr":"","ar":"","bad":"","en":""},"available":true,"popular":false,"name":{"bad":"موسەبەحە","tr":"Müsabbaha","ar":"مسبحة","en":"Musabaha (Warm Chickpea Dish)"},"discount":0,"createdAt":1794857536978,"new":false,"categoryId":"starters","price":5000,"order":1,"image":"","featured":false},{"id":"p-1794857605870","categoryId":"starters","createdAt":1794857605870,"description":{"en":"","ar":"","bad":"","tr":""},"popular":false,"image":"","order":1,"price":5000,"new":false,"available":true,"discount":0,"featured":false,"name":{"en":"Stuffed Grape Leaves","ar":"ورق عنب","bad":"ئێبرەخ","tr":"Yaprak Sarma"}},{"id":"p-1794857672259","available":true,"description":{"en":"","ar":"","tr":"","bad":""},"featured":false,"popular":false,"createdAt":1794857672259,"image":"","order":1,"name":{"ar":"يوناني","en":"Greek","bad":"یۆنانی","tr":"Yunan Usulü"},"price":10000,"new":false,"categoryId":"starters","discount":0},{"id":"p-1795529541367","featured":false,"categoryId":"grilled-food","available":true,"price":18000,"image":"","order":1,"discount":0,"name":{"ar":"أجنحة دجاج","bad":"بالێن مریشکێ","en":"Chicken Wings","tr":"Tavuk Kanatları"},"description":{"en":"","ar":"","bad":"","tr":""},"popular":false,"new":false,"createdAt":1795529541368},{"id":"p-1795529658684","available":true,"description":{"tr":"","bad":"","ar":"","en":""},"featured":false,"popular":false,"createdAt":1795529658685,"name":{"ar":"صدر دجاج","en":"Chicken Breast","tr":"Tavuk Göğsü","bad":"سینگێ مریشکێ"},"order":1,"image":"","new":false,"price":5000,"categoryId":"grilled-food","discount":0},{"id":"p-1795529780012","popular":false,"image":"","order":1,"price":18000,"createdAt":1795529780012,"description":{"tr":"","en":"","bad":"","ar":""},"featured":false,"new":false,"name":{"tr":"Dana Biftek","ar":"ستيك لحم","bad":"برزولا گوشتێ","en":"Beef Steak"},"categoryId":"grilled-food","available":true,"discount":0},{"id":"p-1795529903211","featured":false,"categoryId":"grilled-food","available":true,"price":25000,"order":1,"image":"","discount":0,"name":{"bad":"بیانویا گوشتێ","tr":"Dana Antrikot","ar":"بيانو لحم","en":"Beef Piano Cut"},"description":{"tr":"","bad":"","en":"","ar":""},"popular":false,"createdAt":1795529903211,"new":false},{"id":"p-1795529985046","description":{"en":"","ar":"","tr":"","bad":""},"new":false,"name":{"bad":"بێتی کەباب","tr":"Beyti Kebap","en":"Bety Kebab","ar":"بيتي كباب"},"popular":false,"available":true,"featured":false,"order":1,"image":"","price":20000,"discount":0,"categoryId":"grilled-food","createdAt":1795529985046},{"id":"p-1795530077496","description":{"bad":"","tr":"","en":"","ar":""},"available":true,"name":{"ar":"بيض غنم","en":"Lamb Testicles","bad":"هێکێن پەزێ","tr":"Kuzu Billur"},"categoryId":"grilled-food","price":18000,"image":"","order":1,"discount":0,"createdAt":1795530077496,"popular":false,"featured":false,"new":false},{"id":"p-1795530167448","discount":0,"name":{"tr":"Dana Bonfile","bad":"تەکەی پشتی گوشتێ","en":"Beef Tenderloin","ar":"تكة حبل الظهر"},"available":true,"description":{"tr":"","en":"","bad":"","ar":""},"new":false,"featured":false,"createdAt":1795530167448,"order":1,"image":"","price":25000,"popular":false,"categoryId":"grilled-food"},{"id":"p-1795530271673","discount":0,"new":false,"createdAt":1795530271673,"price":18000,"name":{"ar":"تكة دجاج","en":"Chicken Tikka","bad":"تەکەی مریشکێ","tr":"Tavuk Şiş"},"image":"","order":1,"featured":false,"description":{"ar":"","en":"","tr":"","bad":""},"popular":false,"available":true,"categoryId":"grilled-food"},{"id":"p-1795530357988","price":18000,"popular":false,"order":1,"image":"","discount":0,"createdAt":1795530357988,"featured":false,"name":{"en":"Chicken Thigh Tikka","ar":"تكة فخذ دجاج","tr":"Tavuk But Şiş","bad":"تەکەی رانێ مریشکێ"},"new":false,"description":{"tr":"","bad":"","ar":"","en":""},"categoryId":"grilled-food","available":true},{"id":"p-1795530437357","discount":0,"description":{"tr":"","ar":"","bad":"","en":""},"createdAt":1795530437357,"order":1,"image":"","price":24000,"featured":false,"new":false,"name":{"tr":"Dana Şiş","ar":"تكة لحم","bad":"تەکەی گوشتێ","en":"Beef Tikka"},"categoryId":"grilled-food","available":true,"popular":false},{"id":"p-1795530544696","createdAt":1795530544696,"popular":false,"name":{"ar":"جبن حلوم (شخص واحد)","en":"Halloumi Cheese (1 Person)","bad":"پەنیرێ حەلوم (بۆ یەک کەس)","tr":"Hellim Peyniri (1 Kişilik)"},"discount":0,"image":"","order":1,"price":10000,"categoryId":"grilled-food","featured":false,"description":{"bad":"","tr":"","ar":"","en":""},"available":true,"new":false},{"id":"p-1795530696790","order":1,"image":"","available":true,"new":false,"price":25000,"featured":false,"discount":0,"createdAt":1795530696791,"description":{"ar":"","en":"","tr":"","bad":""},"categoryId":"grilled-food","popular":false,"name":{"tr":"Grilled Halloumi Cheese (2 Persons)","en":"Grilled Halloumi Cheese (2 Persons)","bad":"پەنیرێ حەلومێ بژارتی (بۆ دوو کەسان)","ar":"جبن حلوم مشوي (شخصين)"}},{"id":"p-1795530758907","name":{"en":"Jidar Kebab","ar":"جيدر كباب","bad":"جیدەر کەباب","tr":"Cidar Kebap"},"createdAt":1795530758907,"categoryId":"grilled-food","new":false,"description":{"tr":"","ar":"","bad":"","en":""},"discount":0,"available":true,"price":23000,"order":1,"image":"","featured":false,"popular":false},{"id":"p-1795530894424","popular":false,"categoryId":"grilled-food","createdAt":1795530894424,"name":{"tr":"Kömürde Bütün Tavuk","bad":"مریشکێ تەمام ل سەر کۆمەڵێ","ar":"دجاج كامل على الفحم","en":"Whole Charcoal-Grilled Chicken"},"new":false,"order":1,"image":"","price":25000,"discount":0,"featured":false,"description":{"tr":"","ar":"","bad":"","en":""},"available":true},{"id":"p-1795530959737","available":true,"price":18000,"order":1,"image":"","new":false,"popular":false,"name":{"tr":"Balık","en":"Fish","bad":"ماســـى","ar":"سمك"},"createdAt":1795530959737,"discount":0,"description":{"tr":"","bad":"","ar":"","en":""},"featured":true,"categoryId":"grilled-food"},{"id":"p-1795531039005","name":{"bad":"سیڤرک کەباب","tr":"Sivrik Kebap","en":"Sivrik Kebab","ar":"سيفرك كباب"},"discount":0,"price":22000,"image":"","order":1,"available":true,"description":{"tr":"","bad":"","en":"","ar":""},"featured":false,"new":false,"categoryId":"grilled-food","popular":false,"createdAt":1795531039005},{"id":"p-1795531106465","available":true,"name":{"bad":"شيش دينك","tr":"Şiş Dink","ar":"شيش دينك","en":"Shish Dink"},"discount":0,"featured":false,"categoryId":"grilled-food","createdAt":1795531106466,"description":{"bad":"","tr":"","ar":"","en":""},"popular":false,"new":false,"order":1,"image":"","price":8000},{"id":"p-1795531233839","available":true,"price":25000,"order":1,"image":"","new":false,"popular":false,"createdAt":1795531233839,"name":{"tr":"Ali Nazik","en":"Ali Nazik","bad":"علي نازك","ar":"علي نازك"},"discount":0,"featured":false,"description":{"tr":"","en":"","bad":"","ar":""},"categoryId":"grilled-food"},{"id":"p-1795531306096","image":"","order":1,"price":25000,"createdAt":1795531306096,"categoryId":"grilled-food","name":{"tr":"İskender Kebap","bad":"کەبابی ئیسکەندەر","ar":"كباب إسكندر","en":"Iskender Kebab"},"new":false,"description":{"bad":"","tr":"","en":"","ar":""},"available":true,"featured":false,"discount":0,"popular":false},{"id":"p-1795531364425","featured":false,"popular":false,"price":20000,"available":true,"order":1,"image":"","categoryId":"grilled-food","discount":0,"new":false,"description":{"en":"","ar":"","bad":"","tr":""},"name":{"en":"Urfa Kebab","ar":"كباب أورفا","bad":"کەبابا ئۆرفە","tr":"Urfa Kebap"},"createdAt":1795531364426},{"id":"p-1795531427040","featured":false,"name":{"en":"Eggplant Kebab","ar":"كباب باذنجان","bad":"کەبابا بادنجانێ","tr":"Patlıcan Kebabı"},"discount":0,"description":{"ar":"","en":"","tr":"","bad":""},"available":true,"categoryId":"grilled-food","price":25000,"image":"","order":1,"popular":false,"createdAt":1795531427040,"new":false},{"id":"p-1795531490679","name":{"bad":"کەبابێ ب فستقێ","tr":"Fıstıklı Kebap","en":"Pistachio Kebab","ar":"كباب بالفستق"},"available":true,"popular":false,"price":23000,"image":"","order":1,"new":false,"description":{"bad":"","tr":"","en":"","ar":""},"featured":false,"createdAt":1795531490679,"categoryId":"grilled-food","discount":0},{"id":"p-1795531555772","featured":false,"discount":0,"categoryId":"grilled-food","createdAt":1795531555773,"popular":false,"name":{"en":"Onion Kebab","ar":"كباب بالبصل","bad":"کەبابا پیڤازێ","tr":"Soğan Kebabı"},"description":{"tr":"","ar":"","bad":"","en":""},"price":23000,"new":false,"order":1,"image":"","available":true},{"id":"p-1795531632656","name":{"en":"Chicken Kebab","ar":"كباب دجاج","bad":"کەبابا مریشکێ","tr":"Tavuk Kebap"},"price":20000,"image":"","order":1,"new":false,"createdAt":1795531632656,"discount":0,"description":{"tr":"","bad":"","ar":"","en":""},"popular":false,"featured":false,"categoryId":"grilled-food","available":true},{"id":"p-1795531731494","new":false,"createdAt":1795531731494,"name":{"en":"Adana Satır Kebab","ar":"كباب ساتر أدنة","tr":"Adana Satır Kebap","bad":"کەبابا ساتیر ئەدەنا"},"discount":0,"featured":false,"available":true,"popular":false,"description":{"bad":"","tr":"","ar":"","en":""},"categoryId":"grilled-food","image":"","order":1,"price":20000},{"id":"p-1795531830116","new":false,"available":true,"categoryId":"grilled-food","popular":false,"name":{"tr":"Sabaj Kebap","bad":"کەبابا سەباج","ar":"كباب صباج","en":"Sabaj Kebab"},"discount":0,"createdAt":1795531830117,"featured":false,"description":{"en":"","ar":"","bad":"","tr":""},"order":1,"image":"","price":25000},{"id":"p-1795531910356","name":{"en":"Tomato Kebab","ar":"كباب طماطة","tr":"Domates Kebabı","bad":"کەبابا تەماتە"},"available":true,"popular":false,"description":{"ar":"","en":"","tr":"","bad":""},"order":1,"image":"","price":23000,"featured":false,"createdAt":1795531910357,"new":false,"categoryId":"grilled-food","discount":0},{"id":"p-1795532003680","available":true,"new":false,"categoryId":"grilled-food","discount":0,"name":{"tr":"Fıstıklı Kebap","bad":"کەبابێ فستقێ","en":"Pistachio Kebab","ar":"كباب فستق"},"createdAt":1795532003680,"image":"","order":1,"price":23000,"description":{"ar":"","en":"","tr":"","bad":""},"popular":false,"featured":false},{"id":"p-1795532112435","description":{"bad":"","tr":"","en":"","ar":""},"popular":false,"price":18000,"order":1,"image":"","new":false,"available":true,"name":{"tr":"Külbastı","bad":"كولجيسك","ar":"كولجيسك","en":"Grilled Meat Cutlet"},"categoryId":"grilled-food","featured":false,"discount":0,"createdAt":1795532112435},{"id":"p-1795532241198","description":{"ar":"","en":"","bad":"","tr":""},"featured":false,"name":{"ar":"مشاوي كولدن ريفر","bad":"مەشاویێن گۆلدن ڕیڤەر","en":"Golden River Mixed Grill","tr":"Golden River Karışık Izgara"},"categoryId":"grilled-food","price":30000,"order":1,"image":"","discount":0,"popular":false,"createdAt":1795532241198,"new":false,"available":true},{"id":"p-1795532319143","new":false,"available":true,"categoryId":"grilled-food","popular":false,"name":{"en":"Lule Kebab","ar":"لوله كباب","bad":"لولە کەباب","tr":"Lüle Kebap"},"createdAt":1795532319143,"discount":0,"featured":false,"order":1,"image":"","description":{"ar":"","en":"","bad":"","tr":""},"price":20000},{"id":"p-1795532395121","price":20000,"popular":false,"order":1,"image":"","name":{"tr":"Izgara Kuzu Ciğeri","ar":"معلاك","bad":"جەرگ","en":"Grilled Lamb Liver"},"description":{"tr":"","en":"","bad":"","ar":""},"new":false,"createdAt":1795532395121,"discount":0,"featured":false,"categoryId":"grilled-food","available":true},{"id":"p-1795532469798","name":{"ar":"كباب باللبن","en":"Yogurt Kebab","bad":"کەباب ب ماستێ","tr":"Yoğurtlu Kebap"},"discount":0,"available":true,"new":false,"featured":false,"image":"","order":1,"price":25000,"categoryId":"grilled-food","description":{"tr":"","bad":"","ar":"","en":""},"popular":false,"createdAt":1795532469799},{"id":"p-1795532725909","order":1,"image":"","description":{"ar":"","en":"","tr":"","bad":""},"price":25000,"categoryId":"grilled-food","new":false,"available":true,"featured":false,"popular":false,"name":{"ar":"سارما بالجبن","en":"Kasharlı Sarma","tr":"Kaşarlı Sarma","bad":"سارما ب پەنیرێ"},"createdAt":1795532725910,"discount":0},{"id":"p-1795711174384","popular":false,"available":true,"categoryId":"starters","name":{"en":"Baba Ghanoush","ar":"بابا غنوج","tr":"Babagannuş","bad":"بابا غەنوج"},"price":6000,"order":1,"image":"","new":false,"discount":0,"description":{"en":"","ar":"","bad":"","tr":""},"featured":false,"createdAt":1795711174384},{"id":"p-1795711252830","description":{"bad":"","tr":"","en":"","ar":""},"discount":0,"new":false,"createdAt":1795711252830,"categoryId":"starters","featured":false,"name":{"en":"Tulum Salad","ar":"سلطة تولوم","bad":"سالاتا تولوم","tr":"Tulum Salatası"},"available":true,"price":10000,"popular":false,"image":"","order":1},{"id":"p-1795711328858","order":1,"image":"","price":8000,"popular":false,"createdAt":1795711328858,"categoryId":"starters","discount":0,"available":true,"name":{"ar":"حمص بالأفوكادو","en":"Avocado Hummus","tr":"Avokadolu Humus","bad":"حومس ب ئەڤۆکادۆ"},"featured":false,"new":false,"description":{"bad":"","tr":"","en":"","ar":""}},{"id":"p-1795711461503","description":{"en":"","bad":"","ar":"","tr":""},"discount":0,"featured":false,"available":true,"categoryId":"starters","name":{"en":"Beetroot Hummus","ar":"حمص بالشمندر","bad":"حومس ب شەوندەرێ","tr":"Pancar Humusu"},"popular":false,"new":false,"createdAt":1795711461503,"order":1,"image":"","price":6000},{"id":"p-1795711531563","createdAt":1795711531563,"featured":false,"description":{"ar":"","en":"","tr":"","bad":""},"discount":0,"new":false,"price":10000,"image":"","order":1,"available":true,"categoryId":"starters","name":{"tr":"Black Salata","bad":"سالاتا بلاک","ar":"سلطة بلاك","en":"Black Salad"},"popular":false},{"id":"p-1795711623391","name":{"tr":"İncirli Labneli Salata","bad":"سالاتا هەنجیرێ ب لەبەنێ","en":"Fig and Labneh Salad","ar":"سلطة التين مع اللوبيري"},"price":10000,"order":1,"image":"","popular":false,"createdAt":1795711623391,"categoryId":"starters","new":false,"featured":false,"discount":0,"description":{"bad":"","tr":"","en":"","ar":""},"available":true},{"id":"p-1795711755506","popular":false,"available":true,"featured":false,"categoryId":"starters","price":8000,"new":false,"description":{"bad":"","tr":"","en":"","ar":""},"name":{"en":"Beetroot Salad","bad":"سالاتا شەوندەرێ","ar":"سلطة الشمندر","tr":"Pancar Salatası"},"image":"","order":1,"createdAt":1795711755507,"discount":0},{"id":"p-1795711833563","new":false,"discount":0,"name":{"tr":"Kinoa Salatası","en":"Quinoa Salad","bad":"سالاتا کینوا","ar":"سلطة الكينوا"},"description":{"ar":"","en":"","tr":"","bad":""},"featured":false,"createdAt":1795711833564,"categoryId":"starters","popular":false,"price":10000,"image":"","order":1,"available":true},{"id":"p-1795711950908","new":false,"image":"","order":1,"price":6000,"available":true,"popular":false,"discount":0,"categoryId":"starters","featured":false,"name":{"ar":"محمّرة","en":"Muhammara","tr":"Muhammara","bad":"محەمەرە"},"createdAt":1795711950909,"description":{"en":"","ar":"","tr":"","bad":""}},{"id":"p-1795875192104","categoryId":"sweet-hookah","description":{"bad":"","tr":"","en":"","ar":""},"featured":false,"available":true,"discount":0,"popular":false,"name":{"en":"Mint Gum Hookah","ar":"نركيلة علك ونعناع","tr":"Naneli Sakız Nargile","bad":"نەرگیلەیا عەلک و نەنەع"},"price":15000,"order":1,"image":"","createdAt":1795875192104,"new":false},{"id":"p-1795875445955","featured":false,"available":true,"price":15000,"categoryId":"sweet-hookah","image":"","order":1,"description":{"tr":"","bad":"","ar":"","en":""},"discount":0,"popular":false,"createdAt":1795875445955,"new":false,"name":{"ar":"نركيلة كولدن ريفر","en":"Golden River Hookah","tr":"Golden River Nargile","bad":"نەرگیلەیا گۆلدن ڕیڤەر"}},{"id":"p-1795875572417","discount":0,"new":false,"createdAt":1795875572417,"name":{"bad":"نەرگیلەیا سکای فۆڵ","tr":"Skyfall Nargile","en":"Skyfall Hookah","ar":"نركيلة سكاي فول"},"price":15000,"order":1,"image":"","featured":false,"description":{"tr":"","ar":"","bad":"","en":""},"popular":false,"available":true,"categoryId":"sweet-hookah"},{"id":"p-1795875713771","name":{"en":"Peach & Mango Hookah","ar":"نركيلة خوخ ومانجو","tr":"Şeftali ve Mangolu Nargile","bad":"نەرگیلەیا هەلو و مانگۆ"},"discount":0,"new":false,"featured":false,"createdAt":1795875713771,"image":"","order":1,"price":15000,"categoryId":"sweet-hookah","popular":false,"available":true,"description":{"tr":"","ar":"","bad":"","en":""}},{"id":"p-1795875863809","discount":0,"new":false,"popular":false,"createdAt":1795875863809,"featured":false,"description":{"tr":"","ar":"","bad":"","en":""},"categoryId":"sweet-hookah","name":{"ar":"نركيلة انقليزي","en":"English Hookah","tr":"English Nargile","bad":"نركيلا ئينگليزى"},"image":"","order":1,"price":15000,"available":true},{"id":"p-1795875937945","name":{"en":"Lemon Hookah","ar":"نركيلة ليمون","bad":"نەرگیلەیا لیمۆنێ","tr":"Limon Nargile"},"popular":false,"available":true,"new":false,"description":{"tr":"","ar":"","bad":"","en":""},"featured":false,"createdAt":1795875937945,"categoryId":"sweet-hookah","image":"","order":1,"discount":0,"price":15000},{"id":"p-1795876023149","createdAt":1795876023149,"image":"","order":1,"price":15000,"popular":false,"new":false,"categoryId":"sweet-hookah","discount":0,"available":true,"name":{"ar":"نركيلة تفاحتين","en":"Double Apple Hookah","bad":"نەرگیلەیا دوو سێڤان","tr":"Çift Elmalı Nargile"},"description":{"tr":"","bad":"","ar":"","en":""},"featured":false},{"id":"p-1795876177538","discount":0,"image":"","order":1,"new":false,"available":true,"price":25000,"popular":false,"featured":false,"description":{"en":"","ar":"","tr":"","bad":""},"createdAt":1795876177539,"categoryId":"sweet-hookah","name":{"tr":"Doğal Nargile","en":"Natural Hookah","bad":"نەرگیلەیا سروشتی","ar":"نركيلة طبيعي"}},{"id":"p-1795915314935","featured":true,"popular":true,"name":{"bad":"قەهوەیا گۆلدن ڕیڤەر","tr":"Golden River Kahvesi","en":"Golden River Coffee","ar":"قهوة كولدن ريفر"},"description":{"en":"","ar":"","bad":"","tr":""},"price":8000,"discount":0,"createdAt":1795915314936,"image":"","order":1,"categoryId":"cat-1795914943774","available":true,"new":false},{"id":"p-1795916526333","featured":false,"name":{"tr":"K-Zana Kahvesi","bad":"قەهوەیا کەزانا","ar":"قهوة كزانا","en":"K-Zana Coffee"},"available":true,"popular":false,"categoryId":"cat-1795914943774","discount":0,"createdAt":1795916526333,"price":5000,"order":1,"image":"","new":false,"description":{"bad":"","tr":"","en":"","ar":""}},{"id":"p-1795916611475","new":false,"categoryId":"cat-1795914943774","createdAt":1795916611475,"featured":false,"price":5000,"order":1,"image":"","popular":false,"description":{"bad":"","tr":"","en":"","ar":""},"available":true,"discount":0,"name":{"ar":"نسكافيه","bad":"نەسکافێ","en":"Nescafé","tr":"Neskafe"}},{"id":"p-1795916725871","featured":false,"new":false,"price":5000,"order":1,"image":"","available":true,"discount":0,"name":{"ar":"قهوة تركية","en":"Turkish Coffee","bad":"قەهـوەيا توركى","tr":"Türk Kahvesi"},"popular":false,"categoryId":"cat-1795914943774","createdAt":1795916725872,"description":{"tr":"","bad":"","ar":"","en":""}},{"id":"p-1795916924552","price":5000,"image":"","order":1,"description":{"en":"","ar":"","bad":"","tr":""},"available":true,"categoryId":"cat-1795914943774","name":{"ar":"كابتشينو","bad":"کاپوتشینو","en":"Cappuccino","tr":"Cappuccino"},"new":false,"featured":false,"popular":false,"discount":0,"createdAt":1795916924552},{"id":"p-1795917015558","available":true,"new":false,"categoryId":"cat-1795914943774","name":{"tr":"Sütlü Nescafe","bad":"نەسکافا شیری","en":"Nescafé with Milk","ar":"نسكافيه بالحليب"},"image":"","order":1,"discount":0,"description":{"tr":"","bad":"","en":"","ar":""},"price":5000,"featured":false,"createdAt":1795917015558,"popular":false},{"id":"p-1795917072866","popular":false,"discount":0,"price":5000,"order":1,"image":"","featured":false,"available":true,"categoryId":"cat-1795914943774","name":{"tr":"Espresso","en":"Espresso","bad":"ئێسپریسۆ","ar":"إسبريسو"},"description":{"en":"","ar":"","tr":"","bad":""},"createdAt":1795917072866,"new":false},{"id":"p-1795917134126","createdAt":1795917134126,"popular":false,"name":{"en":"Tea","ar":"شاي","bad":"چــا","tr":"Çay"},"description":{"tr":"","bad":"","en":"","ar":""},"discount":0,"available":true,"new":false,"categoryId":"cat-1795914943774","order":1,"image":"","price":1000,"featured":false},{"id":"p-1795917203078","popular":false,"discount":0,"description":{"bad":"","tr":"","en":"","ar":""},"available":true,"featured":false,"categoryId":"cat-1795914943774","new":false,"createdAt":1795917203079,"price":5000,"image":"","order":1,"name":{"en":"Caffè Latte","ar":"قهوة لاتيه","tr":"Caffè Latte","bad":"قەھوەی لاتێ"}},{"id":"p-1795917257232","new":false,"name":{"tr":"Americano","ar":"أمريكانو","bad":"ئەمریکانۆ","en":"Americano"},"order":1,"image":"","price":5000,"createdAt":1795917257233,"discount":0,"description":{"bad":"","tr":"","en":"","ar":""},"available":true,"popular":false,"featured":false,"categoryId":"cat-1795914943774"},{"id":"p-1795917323471","discount":0,"categoryId":"cat-1795914943774","popular":false,"featured":false,"available":true,"new":false,"order":1,"image":"","price":7000,"description":{"en":"","ar":"","bad":"","tr":""},"name":{"ar":"أفوجاتو","en":"Affogato","tr":"Affogato","bad":"ئەفۆگاتۆ"},"createdAt":1795917323472},{"id":"p-1795917400023","createdAt":1795917400023,"description":{"tr":"","bad":"","ar":"","en":""},"name":{"en":"Green Tea","ar":"شاي اخضر","tr":"Yeşil Çay","bad":"چایا کەسک"},"popular":false,"available":true,"discount":0,"price":1000,"order":1,"image":"","categoryId":"cat-1795914943774","featured":false,"new":false},{"id":"p-1795917538447","name":{"tr":"Yeşil Kahve Çekirdeği","ar":"قهوة حبة الخضراء","bad":"قەهـوەیا  لبين كەسك","en":"Green Coffee Beans"},"description":{"ar":"","bad":"","en":"","tr":""},"order":1,"image":"","price":5000,"new":false,"available":true,"popular":false,"discount":0,"createdAt":1795917538447,"featured":false,"categoryId":"cat-1795914943774"},{"id":"p-1795917587274","new":false,"popular":false,"description":{"tr":"","bad":"","en":"","ar":""},"name":{"bad":"شير","tr":"Süt","en":"Milk","ar":"حليب"},"createdAt":1795917587274,"image":"","order":1,"price":5000,"discount":0,"featured":false,"categoryId":"cat-1795914943774","available":true},{"id":"p-1795917652839","available":true,"description":{"tr":"","bad":"","ar":"","en":""},"featured":false,"new":false,"popular":false,"image":"","order":1,"price":5000,"discount":0,"createdAt":1795917652840,"name":{"bad":"قەھوەیا سار","tr":"Soğuk Kahve","ar":"قهوة باردة","en":"Cold Coffee"},"categoryId":"cat-1795914943774"},{"id":"p-1795917697411","available":true,"categoryId":"cat-1795914943774","featured":false,"createdAt":1795917697411,"popular":false,"price":5000,"description":{"en":"","ar":"","tr":"","bad":""},"order":1,"image":"","name":{"ar":"شوكولاتة","en":"Chocolate","tr":"Çikolata","bad":"چۆکلاتە"},"new":false,"discount":0},{"id":"p-1795918580722","new":false,"discount":0,"featured":false,"createdAt":1795918580722,"description":{"en":"","bad":"","ar":"","tr":""},"popular":false,"name":{"tr":"Karışık Kuruyemiş","bad":"چەرەزيت تيكەڵ","ar":"جرز مشكل","en":"Mixed Nuts"},"categoryId":"sweet-desserts","available":true,"order":1,"image":"","price":8000},{"id":"p-1795919245655","new":false,"categoryId":"sweet-desserts","name":{"en":"Tiramisu Cake","bad":"كيكا تیرامیسو","ar":"كيك تيراميسو","tr":"Tiramisu Kek"},"order":1,"image":"","discount":0,"price":8000,"available":true,"featured":false,"popular":false,"description":{"tr":"","bad":"","en":"","ar":""},"createdAt":1795919245656},{"id":"p-1795919338985","categoryId":"sweet-desserts","popular":false,"createdAt":1795919338985,"order":1,"image":"","discount":0,"price":8000,"description":{"ar":"","en":"","bad":"","tr":""},"name":{"ar":"كيك  بالفستق","en":"Pistachio Cake","tr":"Fıstıklı Kek","bad":"كيكا فستقى"},"available":true,"new":false,"featured":true},{"id":"p-1795919401402","name":{"en":"Lotus Cheesecake","ar":"تشيز كيك لوتس","tr":"Lotus Cheesecake","bad":"كيكا لوتسى"},"discount":0,"available":true,"new":false,"featured":false,"order":1,"image":"","price":8000,"categoryId":"sweet-desserts","description":{"ar":"","bad":"","en":"","tr":""},"popular":false,"createdAt":1795919401402},{"id":"p-1795919471294","new":false,"description":{"bad":"","tr":"","ar":"","en":""},"featured":false,"categoryId":"sweet-desserts","createdAt":1795919471295,"order":1,"image":"","price":8000,"discount":0,"popular":false,"available":true,"name":{"tr":"Çilekli Cheesecake","bad":"کێکا فراولايى","ar":"تشيز كيك بالفراولة","en":"Strawberry Cheesecake"}},{"id":"p-1795919645151","name":{"en":"San Sebastian Cheesecake","ar":"كيك سان سباستيان","tr":"San Sebastian Cheesecake","bad":"کێکا سانباستيان"},"description":{"bad":"","tr":"","ar":"","en":""},"popular":false,"price":8000,"image":"","order":1,"available":true,"new":false,"featured":false,"categoryId":"sweet-desserts","discount":0,"createdAt":1795919645152},{"id":"p-1795919740879","available":true,"description":{"ar":"","en":"","tr":"","bad":""},"order":1,"image":"","price":8000,"name":{"tr":"Nutellalı Kek","bad":"كيكا نوتيلايى","ar":"كيك  نوتيلا","en":"Nutella Cake"},"createdAt":1795919740880,"new":false,"featured":false,"categoryId":"sweet-desserts","discount":0,"popular":false},{"id":"p-1795919809499","available":true,"new":false,"categoryId":"sweet-desserts","name":{"ar":"شوكولاتة دبي","bad":"شوكولاتا دبەی","en":"Chocolate D","tr":"Çikolata D"},"createdAt":1795919809500,"popular":true,"description":{"ar":"","en":"","tr":"","bad":""},"discount":0,"featured":true,"image":"","order":1,"price":12000},{"id":"p-1795919851100","createdAt":1795919851101,"description":{"ar":"","en":"","bad":"","tr":""},"name":{"en":"Tarajia Cake","ar":"كيك تراجيا","bad":"کێکا تراجیا","tr":"Tarajia Kek"},"popular":false,"available":true,"discount":0,"price":8000,"order":1,"image":"","categoryId":"sweet-desserts","new":false,"featured":false},{"id":"p-1795919943573","categoryId":"sweet-desserts","price":8000,"image":"","order":1,"createdAt":1795919943574,"popular":false,"new":false,"name":{"en":"Snickers Cake","ar":"كيك سنيكرز","tr":"Snickers Kek","bad":"كيكا سنيكەرزی"},"featured":false,"description":{"tr":"","bad":"","en":"","ar":""},"discount":0,"available":true},{"id":"p-1795920013253","discount":0,"description":{"ar":"","bad":"","en":"","tr":""},"new":false,"price":8000,"name":{"tr":"Çilekli Krep","bad":"کریپا فراولايى","ar":"كريب بالفراولة","en":"Strawberry Crepe"},"available":true,"image":"","order":1,"featured":false,"categoryId":"sweet-desserts","createdAt":1795920013253,"popular":false},{"id":"p-1795920050312","featured":false,"categoryId":"sweet-desserts","order":1,"image":"","price":8000,"description":{"bad":"","tr":"","en":"","ar":""},"name":{"tr":"Waffle","ar":"وافل","bad":"وافل","en":"Waffle"},"createdAt":1795920050312,"discount":0,"new":false,"popular":false,"available":true},{"id":"p-1795920098829","available":true,"discount":0,"new":false,"order":1,"image":"","price":8000,"featured":false,"description":{"bad":"","tr":"","en":"","ar":""},"createdAt":1795920098829,"categoryId":"sweet-desserts","name":{"tr":"Nutellalı Krep","bad":"كريپا نوتيلايى","en":"Nutella Crepe","ar":"كريب نوتيلا"},"popular":false},{"id":"p-1795920190007","featured":false,"popular":false,"categoryId":"sweet-desserts","available":true,"discount":0,"price":10000,"image":"","order":1,"new":false,"description":{"tr":"","ar":"","bad":"","en":""},"name":{"tr":"Peynirli Künefe","bad":"كنافا پنيرى","ar":"كنافة بلجبن","en":"Cheese Kunafa"},"createdAt":1795920190007},{"id":"p-1795920267043","featured":false,"name":{"tr":"Fıstıklı Künefe","ar":"كنافة بالفستق","bad":"كنافا فستەقێ","en":"Pistachio Kunafa"},"new":false,"discount":0,"popular":false,"price":10000,"createdAt":1795920267043,"order":1,"image":"","description":{"ar":"","en":"","tr":"","bad":""},"categoryId":"sweet-desserts","available":true},{"id":"p-1795920337551","featured":false,"categoryId":"sweet-desserts","discount":0,"price":8000,"image":"","order":1,"available":true,"description":{"en":"","ar":"","bad":"","tr":""},"new":false,"popular":false,"name":{"ar":"ميني بان كيك","en":"Mini Pancakes","bad":"پانكيكا بچيك","tr":"Mini Pankek"},"createdAt":1795920337551},{"id":"p-1795950156129","description":{"bad":"","tr":"","en":"","ar":""},"featured":false,"createdAt":1795950156129,"name":{"ar":"عصير برتقال طبيعي","bad":"شەربەتا پرتەقالا سروشتى","en":"Fresh Orange Juice","tr":"Taze Portakal Suyu"},"new":false,"discount":0,"price":6000,"order":1,"image":"","popular":false,"available":true,"categoryId":"sweet-hookah-drinks"},{"id":"p-1795950232327","categoryId":"sweet-hookah-drinks","discount":0,"featured":false,"available":true,"description":{"ar":"","en":"","tr":"","bad":""},"name":{"bad":"شەربەتا لیمۆنا سروشتی","tr":"Taze Limon Suyu","ar":"عصير ليمون طبيعي","en":"Fresh Lemon Juice"},"popular":false,"new":false,"image":"","order":1,"createdAt":1795950232327,"price":8000},{"id":"p-1795950311164","price":8000,"order":1,"image":"","featured":false,"createdAt":1795950311164,"discount":0,"categoryId":"sweet-hookah-drinks","description":{"en":"","ar":"","tr":"","bad":""},"available":true,"new":false,"popular":false,"name":{"tr":"Taze Nar Suyu","bad":"شەربەتا هەنارى يا سروشتى","ar":"عصير رمان طبيعي","en":"Fresh Pomegranate Juice"}},{"id":"p-1795950394362","available":true,"order":1,"image":"","price":8000,"name":{"en":"Banana Milk","ar":"حليب بالموز","bad":"شير مۆز","tr":"Muzlu Süt"},"description":{"bad":"","tr":"","en":"","ar":""},"categoryId":"sweet-hookah-drinks","createdAt":1795950394362,"featured":false,"discount":0,"new":false,"popular":false},{"id":"p-1795950573516","featured":false,"popular":false,"createdAt":1795950573516,"description":{"en":"","ar":"","bad":"","tr":""},"discount":0,"name":{"en":"Fresh Fruit Cocktail","ar":"عصير كوكتيل طبيعي","bad":"شەربەتا تێکەل","tr":"Taze Meyve Kokteyli"},"categoryId":"sweet-hookah-drinks","available":true,"new":false,"price":8000,"order":1,"image":""},{"id":"p-1795950968371","featured":false,"description":{"bad":"","tr":"","en":"","ar":""},"new":false,"discount":0,"categoryId":"sweet-hookah-drinks","available":true,"image":"","order":1,"name":{"tr":"Doğal Meyve Suyu","bad":"شەڕبەتا سندی یا سروشتی","ar":"عصير سندي طبيعي","en":"Sandy Natural Juice"},"price":7000,"popular":false,"createdAt":1795950968371},{"id":"p-1795951026092","name":{"ar":"شنينة","en":"Ayran","bad":"دوو","tr":"Ayran"},"createdAt":1795951026092,"description":{"tr":"","ar":"","bad":"","en":""},"new":false,"discount":0,"available":true,"categoryId":"sweet-hookah-drinks","price":5000,"order":1,"image":"","popular":false,"featured":false},{"id":"p-1795951083112","categoryId":"sweet-hookah-drinks","featured":false,"popular":false,"new":false,"createdAt":1795951083113,"price":1500,"name":{"en":"Cola","ar":"كولا","bad":"كــولا","tr":"‏Cola"},"description":{"en":"","ar":"","tr":"","bad":""},"order":1,"image":"","discount":0,"available":true},{"id":"p-1795951132955","categoryId":"sweet-hookah-drinks","available":true,"price":1500,"order":1,"image":"","name":{"ar":"بيبسي","en":"Pepsi","bad":"پيپسى","tr":"Pepsı"},"new":false,"createdAt":1795951132956,"featured":false,"discount":0,"popular":false,"description":{"bad":"","tr":"","en":"","ar":""}},{"id":"p-1795951204190","categoryId":"sweet-hookah-drinks","new":false,"featured":false,"discount":0,"available":true,"name":{"tr":"Mırında","en":"Mirinda","bad":"ميريندا","ar":"ميرندا"},"description":{"tr":"","bad":"","en":"","ar":""},"price":1500,"image":"","order":1,"createdAt":1795951204191,"popular":false},{"id":"p-1795951275438","discount":0,"categoryId":"sweet-hookah-drinks","createdAt":1795951275438,"popular":false,"new":false,"featured":false,"description":{"tr":"","bad":"","ar":"","en":""},"order":1,"image":"","price":1500,"available":true,"name":{"bad":"سودا تعڵ","tr":"Soda","en":"Soda ( unclear)","ar":"سودا تحل"}},{"id":"p-1795951335835","image":"","order":1,"createdAt":1795951335835,"price":1500,"featured":false,"discount":0,"available":true,"categoryId":"sweet-hookah-drinks","popular":false,"name":{"ar":"سودا ليمون","en":"Lemon Soda","tr":"Limonlu Soda","bad":"سودا ب لیمۆن"},"description":{"ar":"","bad":"","en":"","tr":""},"new":false},{"id":"p-1795951417820","new":false,"image":"","order":1,"price":3000,"categoryId":"sweet-hookah-drinks","description":{"en":"","ar":"","tr":"","bad":""},"available":true,"featured":false,"discount":0,"popular":false,"name":{"ar":"عصير شلغم","en":"Turnip Juice","tr":"Şalgam Suyu","bad":"شەربەتا شلغم"},"createdAt":1795951417820},{"id":"p-1795951493628","available":true,"order":1,"image":"","name":{"bad":"ريدبول","tr":"Redbol","ar":"ريدبول","en":"Red Bull"},"price":3000,"new":false,"categoryId":"sweet-hookah-drinks","createdAt":1795951493629,"featured":false,"discount":0,"popular":false,"description":{"tr":"","ar":"","bad":"","en":""}},{"id":"p-1795951570526","name":{"en":"White Tiger","bad":"وايت تايگەڕ","ar":"وايت تايجر","tr":"White Tiger"},"createdAt":1795951570527,"discount":0,"description":{"tr":"","bad":"","en":"","ar":""},"featured":false,"categoryId":"sweet-hookah-drinks","price":2500,"available":true,"image":"","order":1,"popular":false,"new":false},{"id":"p-1795951639776","discount":0,"description":{"tr":"","bad":"","ar":"","en":""},"price":2500,"order":1,"image":"","available":true,"new":false,"popular":false,"categoryId":"sweet-hookah-drinks","featured":false,"name":{"tr":"Pling","bad":"پلينگ","ar":"بلنك","en":"Pling"},"createdAt":1795951639777},{"id":"p-1795951703120","discount":0,"price":2500,"categoryId":"sweet-hookah-drinks","image":"","order":1,"description":{"bad":"","tr":"","en":"","ar":""},"featured":false,"createdAt":1795951703120,"new":false,"popular":false,"name":{"bad":"تايگەرا عيراقى","tr":"Irak Tiger","en":"Iraqi Tiger","ar":"تايجر عراقي"},"available":true},{"id":"p-1795952833258","categoryId":"sweet-hookah-drinks","available":true,"order":1,"image":"","new":false,"price":7000,"createdAt":1795952833258,"featured":false,"name":{"bad":"مۆهیتۆی لیمۆن","tr":"Limonlu Mojito","en":"Lemon Mojito","ar":"موهيتو ليمون"},"description":{"ar":"","en":"","bad":"","tr":""},"discount":0,"popular":false},{"id":"p-1795952930520","createdAt":1795952930520,"name":{"ar":"موهيتو بطيخ","en":"Watermelon Mojito","bad":"موهيتويا شتى","tr":"Karpuzlu Mojito"},"categoryId":"sweet-hookah-drinks","description":{"bad":"","tr":"","ar":"","en":""},"available":true,"new":false,"featured":false,"discount":0,"order":1,"image":"","popular":false,"price":7000},{"id":"p-1795952997510","popular":false,"available":true,"description":{"ar":"","en":"","tr":"","bad":""},"price":7000,"image":"","order":1,"categoryId":"sweet-hookah-drinks","discount":0,"createdAt":1795952997510,"featured":false,"name":{"tr":"Çilekli Mojito","en":"Strawberry Mojito","bad":"موهيتويا فراولى","ar":"موهيتو فراوله"},"new":false},{"id":"p-1795953039176","price":7000,"image":"","order":1,"popular":false,"name":{"tr":"Yaban Mersinli Mojito","bad":"مۆهیتۆی بلوبێری","ar":"موهيتو بلوبيري","en":"Blueberry Mojito"},"createdAt":1795953039176,"discount":0,"new":false,"description":{"ar":"","en":"","bad":"","tr":""},"featured":false,"categoryId":"sweet-hookah-drinks","available":true},{"id":"p-1795953078650","image":"","order":1,"description":{"en":"","ar":"","bad":"","tr":""},"price":7000,"available":true,"new":false,"popular":false,"name":{"bad":"مۆهیتۆی نەعناع","tr":"Naneli Mojito","ar":"موهيتو نعناع","en":"Mint Mojito"},"featured":false,"createdAt":1795953078650,"discount":0,"categoryId":"sweet-hookah-drinks"},{"id":"p-1795953122022","name":{"en":"Pineapple Mojito","ar":"موهيتو أناناس","bad":"مۆهیتۆی ئەنەناس","tr":"Ananaslı Mojito"},"createdAt":1795953122022,"discount":0,"new":false,"price":7000,"order":1,"image":"","available":true,"categoryId":"sweet-hookah-drinks","description":{"ar":"","bad":"","en":"","tr":""},"popular":false,"featured":false},{"id":"p-1795953158946","popular":false,"image":"","order":1,"price":7000,"createdAt":1795953158946,"description":{"ar":"","en":"","tr":"","bad":""},"new":false,"featured":false,"name":{"ar":"موهيتو مانجو","en":"Mango Mojito","tr":"Mangolu Mojito","bad":"مۆهیتۆی مانگۆ"},"categoryId":"sweet-hookah-drinks","available":true,"discount":0},{"id":"p-1795953205259","image":"","order":1,"price":7000,"description":{"bad":"","tr":"","en":"","ar":""},"available":true,"new":false,"popular":false,"name":{"en":"Mixed Orange","bad":"تێکەلا پرتەقاڵ","ar":"مكس برتقال","tr":"Karışık Portakal"},"featured":false,"discount":0,"createdAt":1795953205260,"categoryId":"sweet-hookah-drinks"},{"id":"p-1795953256452","name":{"tr":"Salatalık ve Limonlu Mojito","ar":"موهيتو خيار وليمون","bad":"مۆهیتۆی خیار و لیمۆن","en":"Cucumber and Lemon Mojito"},"available":true,"description":{"tr":"","en":"","bad":"","ar":""},"categoryId":"sweet-hookah-drinks","order":1,"image":"","price":7000,"createdAt":1795953256453,"discount":0,"new":false,"featured":false,"popular":false},{"id":"p-1795953313591","available":true,"popular":false,"description":{"tr":"","bad":"","ar":"","en":""},"discount":0,"featured":false,"price":7000,"createdAt":1795953313591,"image":"","order":1,"categoryId":"sweet-hookah-drinks","name":{"ar":"وايت جامبل","en":"White Gumball","tr":"White Gumball","bad":"وایەت گەمباڵ"},"new":false},{"id":"p-1795953351355","new":false,"name":{"tr":"Red Bull Gumball","ar":"ريدبول جامبل","bad":"رێدبوڵ گەمباڵ","en":"Red Bull Gumball"},"createdAt":1795953351355,"order":1,"image":"","price":8000,"categoryId":"sweet-hookah-drinks","discount":0,"description":{"bad":"","tr":"","ar":"","en":""},"available":true,"featured":false,"popular":false},{"id":"p-1795956811505","price":7000,"image":"","order":1,"createdAt":1795956811506,"description":{"en":"","ar":"","tr":"","bad":""},"popular":false,"featured":false,"categoryId":"sweet-hookah-drinks","new":false,"available":true,"discount":0,"name":{"ar":"بلو هاواي","en":"Blue Hawaii","tr":"Mavi Hawaii","bad":"بلو هەوای"}},{"id":"p-1795957604242","featured":false,"available":true,"image":"","order":1,"description":{"ar":"","bad":"","en":"","tr":""},"price":7000,"popular":false,"discount":0,"name":{"ar":"تروبيكال","bad":"تروپیکاڵ","en":"Tropical","tr":"Tropikal"},"categoryId":"sweet-hookah-drinks","createdAt":1795957604243,"new":false},{"id":"p-1795957651288","discount":0,"available":true,"new":false,"order":1,"image":"","price":7000,"featured":false,"description":{"en":"","ar":"","bad":"","tr":""},"createdAt":1795957651289,"categoryId":"sweet-hookah-drinks","name":{"tr":"Meksika Red Bull","en":"Mexican Red Bull","bad":"رێدبوڵی مەکسیکی","ar":"ريدبول مكسيكي"},"popular":false},{"id":"p-1795957718411","new":false,"categoryId":"sweet-hookah-drinks","createdAt":1795957718412,"description":{"ar":"","en":"","bad":"","tr":""},"featured":false,"available":true,"discount":0,"popular":false,"image":"","order":1,"price":7000,"name":{"en":"Iced Latte","ar":"آيس لاتيه","bad":"ئایس لاتێ","tr":"Buzlu Latte"}},{"id":"p-1795957773246","new":false,"discount":0,"name":{"ar":"بلو آيس لاتيه","en":"Blue Iced Latte","bad":"بلو ئايس لاتێ","tr":"Mavi Buzlu Latte"},"createdAt":1795957773246,"image":"","order":1,"description":{"en":"","ar":"","bad":"","tr":""},"categoryId":"sweet-hookah-drinks","price":7000,"featured":false,"available":true,"popular":false},{"id":"p-1795957817666","featured":false,"new":false,"discount":0,"createdAt":1795957817666,"description":{"en":"","ar":"","tr":"","bad":""},"categoryId":"sweet-hookah-drinks","image":"","order":1,"name":{"bad":"ئایس مۆکا","tr":"Buzlu Mocha","en":"Iced Mocha","ar":"آيس موكا"},"price":7000,"popular":false,"available":true},{"id":"p-1795957886360","name":{"tr":"Frappuccino","ar":"فرابتشينو","bad":"فرەپوچینۆ","en":"Frappuccino"},"popular":false,"available":true,"featured":false,"price":7000,"order":1,"image":"","createdAt":1795957886360,"new":false,"description":{"bad":"","tr":"","en":"","ar":""},"categoryId":"sweet-hookah-drinks","discount":0},{"id":"p-1795957928200","discount":0,"name":{"tr":"Karamelli Frappe","bad":"فرەپێی کارامێل","en":"Caramel Frappe","ar":"فرابيه كراميل"},"categoryId":"sweet-hookah-drinks","description":{"en":"","ar":"","bad":"","tr":""},"featured":false,"available":true,"new":false,"popular":false,"createdAt":1795957928201,"price":7000,"image":"","order":1},{"id":"p-1795957968196","new":false,"image":"","order":1,"price":7000,"createdAt":1795957968196,"featured":false,"categoryId":"sweet-hookah-drinks","discount":0,"available":true,"popular":false,"description":{"en":"","bad":"","ar":"","tr":""},"name":{"ar":"آيس أمريكانو","en":"Iced Americano","bad":"ئایس ئەمریکانۆ","tr":"Buzlu Americano"}},{"id":"p-1795958021239","new":false,"featured":false,"createdAt":1795958021239,"discount":0,"categoryId":"sweet-hookah-drinks","popular":false,"description":{"tr":"","bad":"","ar":"","en":""},"order":1,"image":"","price":7000,"name":{"tr":"Milkshake","bad":"ميلك شايك","ar":"ميلك شيك","en":"Milkshake"},"available":true},{"id":"p-1795958051729","featured":false,"name":{"ar":"سموذي","en":"Smoothie","tr":"Smoothie","bad":"سمۆزی"},"new":false,"categoryId":"sweet-hookah-drinks","discount":0,"available":true,"description":{"en":"","bad":"","ar":"","tr":""},"popular":false,"order":1,"image":"","price":7000,"createdAt":1795958051729},{"id":"p-1795958133691","popular":false,"discount":0,"categoryId":"sweet-hookah-drinks","description":{"bad":"","tr":"","en":"","ar":""},"featured":false,"new":false,"createdAt":1795958133691,"order":1,"image":"","price":8000,"name":{"bad":"ميلكشايك  ئاوريو","tr":"Oreo Milkshake","ar":"ميلشايك اوريو","en":"Oreo Milkshake"},"available":true},{"id":"p-1795958273428","description":{"ar":"","en":"","tr":"","bad":""},"name":{"en":"Chocolate Frappe","ar":"فرابيه   شوكولاته","bad":"فرەپى شوكولاته","tr":"Çikolatalı Frappe"},"available":true,"discount":0,"image":"","order":1,"categoryId":"sweet-hookah-drinks","price":7000,"new":false,"popular":false,"featured":false,"createdAt":1795958273429},{"id":"p-1795958325542","createdAt":1795958325542,"categoryId":"sweet-hookah-drinks","popular":false,"description":{"tr":"","en":"","bad":"","ar":""},"name":{"ar":"سموذي أناناس","en":"Pineapple Smoothie","tr":"Ananaslı Smoothie","bad":"سمۆزی ئەنەناس"},"price":8000,"available":true,"order":1,"image":"","featured":false,"discount":0,"new":false},{"id":"p-1795958389992","discount":0,"new":false,"categoryId":"sweet-hookah-drinks","createdAt":1795958389993,"popular":false,"featured":false,"description":{"ar":"","en":"","bad":"","tr":""},"available":true,"price":8000,"order":1,"image":"","name":{"bad":"سمۆزی فریولا","tr":"Çilekli Smoothie","en":"Strawberry Smoothie","ar":"سموذي فراولة"}},{"id":"p-1795958467446","popular":false,"new":false,"description":{"bad":"","tr":"","en":"","ar":""},"price":8000,"categoryId":"sweet-hookah-drinks","available":true,"image":"","order":1,"featured":false,"name":{"en":"Blueberry Smoothie","ar":"سموذي بلوبيري","tr":"Yaban Mersinli Smoothie","bad":"سمۆزی بلوبێری"},"discount":0,"createdAt":1795958467446},{"id":"p-1795958541459","new":false,"order":1,"image":"","price":8000,"popular":false,"categoryId":"sweet-hookah-drinks","available":true,"name":{"tr":"Şeftalili Smoothie","bad":"سمۆزی خۆخ","ar":"سموذي خوخ","en":"Peach Smoothie"},"description":{"ar":"","bad":"","en":"","tr":""},"discount":0,"createdAt":1795958541460,"featured":false},{"id":"p-1795958598041","featured":false,"new":false,"popular":false,"name":{"en":"Espresso Orange","ar":"إسبريسو برتقال","bad":"ئێسپریسۆ پرتەقاڵ","tr":"Portakallı Espresso"},"available":true,"description":{"tr":"","ar":"","bad":"","en":""},"discount":0,"createdAt":1795958598042,"categoryId":"sweet-hookah-drinks","price":8000,"order":1,"image":""},{"id":"p-1795958655002","new":false,"popular":false,"available":true,"description":{"ar":"","en":"","tr":"","bad":""},"discount":0,"createdAt":1795958655003,"featured":false,"order":1,"image":"","price":8000,"name":{"ar":"آيس كراميل","en":"Iced Caramel","tr":"Buzlu Karamel","bad":"ئايس کارامێل"},"categoryId":"sweet-hookah-drinks"},{"id":"p-1795958696245","description":{"ar":"","en":"","tr":"","bad":""},"createdAt":1795958696246,"name":{"en":"Iced Chocolate","bad":"ئایس چۆکلاتە","ar":"آيس شوكولاتة","tr":"Buzlu Çikolata"},"categoryId":"sweet-hookah-drinks","new":false,"featured":false,"available":true,"discount":0,"popular":false,"image":"","order":1,"price":8000},{"id":"p-1795958744604","featured":false,"categoryId":"sweet-hookah-drinks","popular":false,"createdAt":1795958744604,"discount":0,"description":{"tr":"","bad":"","ar":"","en":""},"name":{"en":"Iced Vanilla","bad":"ئایس ڤانیلا","ar":"آيس فانيلا","tr":"Buzlu Vanilya"},"available":true,"new":false,"price":8000,"image":"","order":1},{"id":"p-1796304790654","description":{"bad":"","tr":"","en":"","ar":""},"featured":false,"available":true,"discount":0,"name":{"tr":"Leblebi","ar":"لبلبي","bad":"نۆک","en":"Leblebi"},"popular":false,"new":false,"categoryId":"starters","createdAt":1796304790654,"image":"","order":1,"price":5000},{"id":"p-1796304847237","createdAt":1796304847238,"featured":false,"categoryId":"starters","discount":0,"name":{"tr":"Bakla","bad":"باقلا","ar":"باقلاء","en":"Fava Beans"},"new":false,"price":5000,"order":1,"image":"","available":true,"popular":false,"description":{"tr":"","bad":"","en":"","ar":""}},{"id":"p-1796304936239","discount":0,"name":{"tr":"Kavrulmuş Bakla","ar":"باقلاء مقلية","bad":"باقلایێن سورتی","en":"Fried Fava Beans"},"description":{"bad":"","tr":"","ar":"","en":""},"available":true,"price":5000,"image":"","order":1,"featured":false,"new":false,"categoryId":"starters","popular":false,"createdAt":1796304936239},{"id":"p-1796305043514","name":{"bad":"فەتەلێن سورتی","tr":"Kızarmış Mantar","en":"Fried Mushrooms","ar":"فطر مقلي"},"available":true,"description":{"ar":"","en":"","tr":"","bad":""},"new":false,"categoryId":"starters","popular":false,"createdAt":1796305043514,"discount":0,"featured":false,"image":"","order":1,"price":10000},{"id":"p-1796305136847","popular":false,"price":10000,"image":"","order":1,"createdAt":1796305136848,"name":{"ar":"جبنة حلوم","en":"Halloumi Cheese","tr":"Hellim Peyniri","bad":"پەنيرى حەڵومى"},"categoryId":"starters","description":{"ar":"","en":"","tr":"","bad":""},"discount":0,"featured":false,"available":true,"new":false},{"id":"p-1796305196675","discount":0,"price":5000,"image":"","order":1,"createdAt":1796305196675,"description":{"en":"","ar":"","bad":"","tr":""},"popular":false,"featured":false,"new":false,"available":true,"name":{"en":"Boiled Potatoes","ar":"بطاطا مسلوقة","bad":"پەتاتەیێن کوڵاندی","tr":"Haşlanmış Patates"},"categoryId":"starters"},{"id":"p-1796305282558","categoryId":"starters","price":5000,"name":{"ar":"لوبيه","en":"Black-Eyed Peas","bad":"لوبیا","tr":"Börülce"},"image":"","order":1,"popular":false,"createdAt":1796305282559,"featured":false,"new":false,"description":{"ar":"","en":"","bad":"","tr":""},"discount":0,"available":true},{"id":"p-1796305359653","available":true,"featured":false,"categoryId":"starters","name":{"tr":"Etli Humus","bad":"حوموس  ب گوشتى","ar":"حمص باللحم","en":"Hummus with Meat"},"new":false,"discount":0,"createdAt":1796305359653,"price":10000,"order":1,"image":"","popular":false,"description":{"en":"","ar":"","bad":"","tr":""}}],"categories":[{"id":"cat-1795914943774","icon":"fa-solid fa-martini-glass-citrus","order":1,"image":"","visible":true,"name":{"tr":"Sıcak İçecekler","bad":"ڤەخوارنێن گەرم","en":"Hot Drinks","ar":"المشروبات الساخنة"},"menuSection":"sweet-hookah"},{"id":"eastern-food","menuSection":"main","icon":"fa-solid fa-utensils","name":{"en":"Eastern Food","ar":"مأكولات شرقية","bad":"خوارنێن رۆژهەلاتی","tr":"Doğu Yemekleri"},"visible":true,"order":3,"image":""},{"id":"grilled-food","menuSection":"main","name":{"ar":"مشويات","en":"Grilled Food","tr":"Izgara Yemekler","bad":"خوارنێن گریلکری"},"visible":true,"image":"","order":5,"icon":"fa-solid fa-fire-burner"},{"id":"pizza","name":{"ar":"بيتزا","bad":"پیتزا","en":"Pizza","tr":"Pizza"},"menuSection":"main","image":"","order":2,"icon":"fa-solid fa-pizza-slice","visible":true},{"id":"starters","visible":true,"order":4,"image":"","menuSection":"main","name":{"tr":"Başlangıçlar","ar":"مقبلات","bad":"دەستپێک","en":"Starters"},"icon":"fa-solid fa-bowl-food"},{"id":"sweet-desserts","menuSection":"sweet-hookah","order":1,"image":"","icon":"fa-solid fa-cake-candles","visible":true,"name":{"ar":"حلويات","en":"Sweet","tr":"Tatlılar","bad":"شیرینی"}},{"id":"sweet-hookah","visible":true,"order":2,"image":"","icon":"fa-solid fa-smoking","menuSection":"sweet-hookah","name":{"en":"Hookah","ar":"أركيلة","bad":"ناركيله","tr":"Nargile"}},{"id":"sweet-hookah-drinks","visible":true,"order":3,"image":"","menuSection":"sweet-hookah","name":{"bad":"خواردنەوە","tr":"İçecekler","en":"Drink","ar":"مشروبات"},"icon":"fa-solid fa-martini-glass-citrus"},{"id":"western-food","visible":true,"icon":"fa-solid fa-burger","image":"","order":1,"menuSection":"main","name":{"en":"Western Food","ar":"مأكولات غربية","bad":"خوارنێن رۆژئاڤایی","tr":"Batı Yemekleri"}}]}</script>
     <script>
       (() => {
         const STORAGE_KEYS = {
@@ -7988,6 +8122,8 @@
             currency: 'IQD',
             defaultLanguage: 'ar',
             fallbackLanguage: 'en',
+            wifiName: '',
+            wifiPassword: '',
           },
           categories: [
             {
@@ -8253,6 +8389,8 @@
             settingInstagram: 'Instagram',
             settingFacebook: 'Facebook',
             settingLogo: 'Logo or brand text',
+            settingWifiName: 'WiFi name',
+            settingWifiPassword: 'WiFi password',
             saveSettingsButton: 'Save settings',
             loginTitle: 'Admin sign in',
             formStepName: 'Name & languages',
@@ -8436,6 +8574,8 @@
             settingInstagram: 'إنستغرام',
             settingFacebook: 'فيسبوك',
             settingLogo: 'الشعار أو نص العلامة التجارية',
+            settingWifiName: 'اسم شبكة الواي فاي',
+            settingWifiPassword: 'كلمة مرور الواي فاي',
             saveSettingsButton: 'حفظ الإعدادات',
             loginTitle: 'تسجيل دخول الإدارة',
             formStepName: 'الاسم واللغات',
@@ -8613,6 +8753,8 @@
             settingInstagram: 'ئینستاگرام',
             settingFacebook: 'فەیسبوک',
             settingLogo: 'لۆگۆ یان ناڤێ براندێ',
+            settingWifiName: 'ناڤێ وایفای',
+            settingWifiPassword: 'پەسەڤۆردا وایفای',
             saveSettingsButton: 'پاشکەفتکرنا ڕێکخستنان',
             loginTitle: 'چوونەژوورێ بۆ ڕێڤەبەر',
             formStepName: 'ناڤ و زیمان',
@@ -8790,6 +8932,8 @@
             settingInstagram: 'Instagram',
             settingFacebook: 'Facebook',
             settingLogo: 'Logo veya marka metni',
+            settingWifiName: 'WiFi adı',
+            settingWifiPassword: 'WiFi şifresi',
             saveSettingsButton: 'Ayarları kaydet',
             loginTitle: 'Yönetici girişi',
             formStepName: 'Ad ve diller',
@@ -8844,10 +8988,16 @@
         const getParsedData = (source) => {
           try {
             const raw = typeof source === 'string' ? source : (source && typeof source === 'object' ? source : localStorage.getItem(STORAGE_KEYS.data));
-            const parsed = (raw && typeof raw === 'object') ? raw : (() => {
+            let parsed = (raw && typeof raw === 'object') ? raw : (() => {
               if (!raw) return null;
               try { return JSON.parse(raw); } catch (e) { return null; }
             })();
+            if (!parsed) {
+              try {
+                const embedded = document.getElementById('embedded-menu-data');
+                if (embedded) parsed = JSON.parse(embedded.textContent);
+              } catch (e) { parsed = null; }
+            }
             if (!parsed) return structuredClone(defaultData);
             const categories = Array.isArray(parsed.categories) ? parsed.categories : structuredClone(defaultData.categories);
             const products = Array.isArray(parsed.products) ? parsed.products : structuredClone(defaultData.products);
@@ -10042,20 +10192,23 @@
           try {
             const categoryId = decodeURIComponent(match[1]);
             const category = state.data.categories.find(item => item.id === categoryId && item.visible !== false);
-            return category
-              ? { menuSection: getCategoryMenuSection(category), category: category.id }
-              : { menuSection: 'main', category: 'all' };
+            if (!category) return { menuSection: 'main', category: 'all' };
+            const group = getMenuCategoryGroups().find(item => item.categories.some(member => member.id === category.id));
+            const displayedCategory = group ? group.category : category;
+            return {
+              menuSection: getCategoryMenuSection(displayedCategory),
+              category: displayedCategory.id,
+            };
           } catch (error) {
             return { menuSection: 'main', category: 'all' };
           }
         };
 
         const hasMenuSectionData = section => {
-          const visibleCategories = state.data.categories.filter(category =>
-            category && category.visible !== false && getCategoryMenuSection(category) === section
-          );
-          if (!visibleCategories.length) return false;
-          const categoryIds = new Set(visibleCategories.map(category => category.id));
+          const categoryIds = new Set(getMenuCategoryGroups()
+            .filter(group => getCategoryMenuSection(group.category) === section)
+            .flatMap(group => group.categories.map(category => category.id)));
+          if (!categoryIds.size) return false;
           return state.data.products.some(product =>
             product && product.available !== false && categoryIds.has(product.categoryId)
           );
@@ -10135,9 +10288,79 @@
           return category.icon || foodIcons[category.id] || (matchedIcon && matchedIcon[1]) || 'fa-solid fa-utensils';
         };
 
-        const getVisibleMenuCategories = () => state.data.categories
-          .filter(category => category.visible !== false && getCategoryMenuSection(category) === state.selectedMenuSection)
-          .sort((a, b) => (a.order || 0) - (b.order || 0));
+        const getCategoryDisplayName = category => String(getCategoryName(category) || '')
+          .normalize('NFKC')
+          .trim()
+          .replace(/\s+/g, ' ');
+
+        const getCategoryNameKeys = category => {
+          const names = category && category.name;
+          const values = names && typeof names === 'object'
+            ? Object.values(names)
+            : [names];
+          return [...new Set([getCategoryDisplayName(category), ...values]
+            .map(value => String(value || '')
+              .normalize('NFKC')
+              .replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\u202A-\u202E\u2060-\u206F]/g, '')
+              .trim()
+              .replace(/\s+/g, ' ')
+              .toLocaleLowerCase())
+            .filter(Boolean))];
+        };
+
+        const getMenuCategoryGroups = () => {
+          const categories = state.data.categories
+            .filter(category => category.visible !== false)
+            .sort((a, b) => {
+              const sectionOrder = (getCategoryMenuSection(a) === 'sweet-hookah' ? 1 : 0)
+                - (getCategoryMenuSection(b) === 'sweet-hookah' ? 1 : 0);
+              return sectionOrder || (a.order || 0) - (b.order || 0);
+            });
+          const groupsByName = new Map();
+          const groups = [];
+          categories.forEach(category => {
+            const nameKeys = getCategoryNameKeys(category);
+            const categoryKeys = nameKeys.length ? nameKeys.map(name => `name:${name}`) : [`category:${category.id}`];
+            const matchedGroups = [...new Set(categoryKeys.map(key => groupsByName.get(key)).filter(Boolean))];
+            let group = matchedGroups[0];
+            if (!group) {
+              group = { category, categories: [], keys: new Set() };
+              groups.push(group);
+            }
+            matchedGroups.slice(1).forEach(matchedGroup => {
+              group.categories.push(...matchedGroup.categories);
+              matchedGroup.keys.forEach(key => {
+                group.keys.add(key);
+                groupsByName.set(key, group);
+              });
+              groups.splice(groups.indexOf(matchedGroup), 1);
+            });
+            group.categories.push(category);
+            categoryKeys.forEach(key => {
+              group.keys.add(key);
+              groupsByName.set(key, group);
+            });
+          });
+          return groups;
+        };
+
+        const getVisibleMenuCategoryGroups = () => getMenuCategoryGroups()
+          .filter(group => getCategoryMenuSection(group.category) === state.selectedMenuSection);
+
+        const getAvailableMenuProducts = () => {
+          const sectionByCategoryId = new Map();
+          getMenuCategoryGroups().forEach(group => {
+            group.categories.forEach(category => {
+              sectionByCategoryId.set(category.id, getCategoryMenuSection(group.category));
+            });
+          });
+          return state.data.products.filter(item => {
+            if (item.available === false) return false;
+            const category = state.data.categories.find(cat => cat.id === item.categoryId);
+            const section = sectionByCategoryId.get(item.categoryId) || getCategoryMenuSection(category);
+            return section === state.selectedMenuSection;
+          });
+        };
 
         const updateMenuViewControls = () => {
           menuGrid.classList.toggle('list-view', state.menuView === 'list');
@@ -10256,7 +10479,7 @@
           const category = categoriesById.get(product.categoryId);
           const name = getLocalizedValue(product.name, state.lang);
           const description = getLocalizedValue(product.description, state.lang);
-          const categoryName = category ? getCategoryName(category) : '';
+          const categoryName = category ? getCategoryDisplayName(category) : '';
           const badges = [
             product.featured ? `<span class="badge badge-featured">${translate('featuredText')}</span>` : '',
             product.popular ? `<span class="badge badge-popular">${translate('popularText')}</span>` : '',
@@ -10296,6 +10519,9 @@
 
         const renderProductCards = products => {
           const categoriesById = new Map(state.data.categories.map(category => [category.id, category]));
+          getMenuCategoryGroups().forEach(group => {
+            group.categories.forEach(category => categoriesById.set(category.id, group.category));
+          });
           const markup = products.map((product, index) => productCardMarkup(product, index, categoriesById)).join('');
           const fragment = document.createRange().createContextualFragment(markup);
           const newCards = [...fragment.querySelectorAll('.product-card')];
@@ -10315,13 +10541,11 @@
 
         const animateCategoryRoute = (fromCategory, toCategory) => {
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || fromCategory === toCategory) return;
-          const categories = [...state.data.categories]
-            .filter(category => category.visible !== false && getCategoryMenuSection(category) === state.selectedMenuSection)
-            .sort((a, b) => (a.order || 0) - (b.order || 0));
+          const categories = getVisibleMenuCategoryGroups();
           let enterX = toCategory === 'all' ? -24 : 24;
           if (fromCategory !== 'all' && toCategory !== 'all') {
-            const fromIndex = categories.findIndex(category => category.id === fromCategory);
-            const toIndex = categories.findIndex(category => category.id === toCategory);
+            const fromIndex = categories.findIndex(group => group.categories.some(category => category.id === fromCategory));
+            const toIndex = categories.findIndex(group => group.categories.some(category => category.id === toCategory));
             if (fromIndex !== -1 && toIndex !== -1) enterX = toIndex > fromIndex ? 24 : -24;
           }
           if (document.documentElement.dir === 'rtl') enterX *= -1;
@@ -10340,14 +10564,14 @@
 
         const navigateCategoryBySwipe = deltaX => {
           if (Math.abs(deltaX) < 58) return false;
-          const categories = getVisibleMenuCategories();
-          const currentIndex = categories.findIndex(category => category.id === state.selectedCategory);
+          const categories = getVisibleMenuCategoryGroups();
+          const currentIndex = categories.findIndex(group => group.categories.some(category => category.id === state.selectedCategory));
           if (currentIndex < 0) return false;
           const movingToNext = document.documentElement.dir === 'rtl' ? deltaX > 0 : deltaX < 0;
           const targetIndex = currentIndex + (movingToNext ? 1 : -1);
           if (targetIndex < 0 || targetIndex >= categories.length) return false;
           suppressProductClickUntil = Date.now() + 450;
-          navigateMenuRoute(`#menu/${encodeURIComponent(categories[targetIndex].id)}`);
+          navigateMenuRoute(`#menu/${encodeURIComponent(categories[targetIndex].category.id)}`);
           return true;
         };
 
@@ -10421,23 +10645,24 @@
         };
 
         const renderCategoryFilters = () => {
-          const categories = getVisibleMenuCategories();
+          const categories = getVisibleMenuCategoryGroups();
           const productCounts = new Map();
-          state.data.products.forEach(product => {
-            if (product.available === false) return;
+          getAvailableMenuProducts().forEach(product => {
             productCounts.set(product.categoryId, (productCounts.get(product.categoryId) || 0) + 1);
           });
-          const categoryDetails = categories.map(cat => {
-            const count = productCounts.get(cat.id) || 0;
-            const name = getCategoryName(cat);
-            return { cat, count, name, icon: getCategoryIcon(cat) };
+          const categoryDetails = categories.map(({ category: cat, categories: groupedCategories }) => {
+            const groupedCategoryIds = new Set(groupedCategories.map(category => category.id));
+            const count = [...groupedCategoryIds].reduce((total, categoryId) => total + (productCounts.get(categoryId) || 0), 0);
+            const name = getCategoryDisplayName(cat);
+            const isSelected = groupedCategories.some(category => category.id === state.selectedCategory);
+            return { cat, groupedCategories, count, name, icon: getCategoryIcon(cat), isSelected };
           });
-          const signature = JSON.stringify([state.selectedMenuSection, categoryDetails.map(({ cat, count, name, icon }) => [cat.id, count, name, icon])]);
+          const signature = JSON.stringify([state.selectedMenuSection, categoryDetails.map(({ cat, groupedCategories, count, name, icon }) => [groupedCategories.map(category => category.id), count, name, icon])]);
           if (signature !== categoryFilterSignature) {
-            categoryFilters.innerHTML = categoryDetails.map(({ cat, count, name, icon }) => {
+            categoryFilters.innerHTML = categoryDetails.map(({ cat, groupedCategories, count, name, icon, isSelected }) => {
             return `
-              <div class="category-tile motion-reveal${cat.id === state.selectedCategory ? ' is-active' : ''}">
-                <button class="category-card${cat.id === state.selectedCategory ? ' is-selected' : ''}" type="button" data-filter="${encodeURIComponent(cat.id)}" aria-label="${name}: ${count} ${translate('categoryDishes')}" aria-pressed="${cat.id === state.selectedCategory}">
+              <div class="category-tile motion-reveal${isSelected ? ' is-active' : ''}">
+                <button class="category-card${isSelected ? ' is-selected' : ''}" type="button" data-filter="${encodeURIComponent(cat.id)}" aria-label="${name}: ${count} ${translate('categoryDishes')}" aria-pressed="${isSelected}">
                   <span class="category-card-image">
                     <i class="category-card-icon ${icon}" aria-hidden="true"></i>
                   </span>
@@ -10453,7 +10678,10 @@
             categoryFilters.querySelectorAll('.category-card').forEach(button => {
               button.addEventListener('click', () => {
                 const categoryId = decodeURIComponent(button.dataset.filter);
-                const nextRoute = state.selectedCategory === categoryId
+                const isSelected = categoryDetails.some(({ cat, groupedCategories }) => (
+                  cat.id === categoryId && groupedCategories.some(category => category.id === state.selectedCategory)
+                ));
+                const nextRoute = isSelected
                   ? getMenuSectionRoute(state.selectedMenuSection)
                   : `#menu/${encodeURIComponent(categoryId)}`;
                 if (window.location.hash === nextRoute) return;
@@ -10465,7 +10693,10 @@
           } else {
             categoryFilters.querySelectorAll('.category-card').forEach(button => {
               const categoryId = decodeURIComponent(button.dataset.filter);
-              const isSelected = categoryId === state.selectedCategory;
+              const categoryDetailsForButton = categoryDetails.find(({ cat }) => cat.id === categoryId);
+              const isSelected = categoryDetailsForButton
+                ? categoryDetailsForButton.groupedCategories.some(category => category.id === state.selectedCategory)
+                : false;
               button.classList.toggle('is-selected', isSelected);
               button.closest('.category-tile')?.classList.toggle('is-active', isSelected);
               button.classList.remove('is-selecting');
@@ -10483,13 +10714,13 @@
 
         const getFilteredProducts = () => {
           const searchTerm = state.searchQuery.trim().toLowerCase();
-          let products = [...state.data.products].filter(item => {
-            if (item.available === false) return false;
-            const category = state.data.categories.find(cat => cat.id === item.categoryId);
-            return getCategoryMenuSection(category) === state.selectedMenuSection;
-          });
+          let products = getAvailableMenuProducts();
           if (state.selectedCategory !== 'all') {
-            products = products.filter(item => item.categoryId === state.selectedCategory);
+            const selectedGroup = getVisibleMenuCategoryGroups().find(group => (
+              group.categories.some(category => category.id === state.selectedCategory)
+            ));
+            const selectedCategoryIds = new Set((selectedGroup ? selectedGroup.categories : []).map(category => category.id));
+            products = products.filter(item => selectedCategoryIds.has(item.categoryId));
           }
           if (searchTerm) {
             products = products.filter(item => {
@@ -10859,6 +11090,15 @@
             document.getElementById('landingInstagram').querySelector('span').textContent = t('landingInstagram');
             document.getElementById('landingLocation').querySelector('span').textContent = t('landingLocation');
             document.getElementById('landingTikTok').querySelector('span').textContent = t('landingTikTok');
+            const wifiName = (state.data.settings.wifiName || '').trim();
+            const wifiPass = (state.data.settings.wifiPassword || '').trim();
+            const wifiBox = document.getElementById('landingWifi');
+            if (wifiBox) {
+              wifiBox.hidden = !(wifiName || wifiPass);
+              document.getElementById('landingWifiName').textContent = wifiName;
+              document.getElementById('landingWifiPass').textContent = wifiPass;
+              document.getElementById('landingWifiCopy').hidden = !wifiPass;
+            }
           };
 
           window.showLandingSelector = () => {
@@ -10874,14 +11114,26 @@
             });
             overlay.classList.remove('hidden', 'is-leaving');
             document.body.classList.remove('menu-arriving');
-            document.body.classList.add('cinema-landing');
             window.scrollTo(0, 0);
-            if (window.resetLandingCinema) {
-              window.resetLandingCinema();
-            } else {
-              overlay.scrollTop = 0;
-            }
           };
+
+          const wifiCopyBtn = document.getElementById('landingWifiCopy');
+          if (wifiCopyBtn) wifiCopyBtn.addEventListener('click', async () => {
+            const pass = (state.data.settings.wifiPassword || '').trim();
+            if (!pass) return;
+            try {
+              await navigator.clipboard.writeText(pass);
+            } catch (error) {
+              const ta = document.createElement('textarea');
+              ta.value = pass;
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch (_) {}
+              ta.remove();
+            }
+            wifiCopyBtn.classList.add('is-copied');
+            window.setTimeout(() => wifiCopyBtn.classList.remove('is-copied'), 1400);
+          });
 
           window.updateLandingContent();
           if (directMenuRoute) {
@@ -11219,7 +11471,6 @@
           updateLangTabs('productForm');
           openAdminTab('products');
         };
-
         const updateCategoryIconPicker = (animate = false) => {
           const iconClass = document.getElementById('categoryIcon').value.trim() || 'fa-solid fa-bowl-food';
           const preview = document.getElementById('categoryIconPreview');
@@ -11240,7 +11491,6 @@
         const resetCategoryForm = () => {
           document.getElementById('categoryForm').reset();
           document.getElementById('categoryId').value = '';
-          document.getElementById('categoryMenuSection').value = 'main';
           document.getElementById('categoryIcon').value = 'fa-solid fa-bowl-food';
           updateCategoryIconPicker();
           document.getElementById('categoryVisible').checked = true;
@@ -11261,7 +11511,6 @@
           document.getElementById('categoryNameAr').value = getLocalizedValue(category.name, 'ar');
           document.getElementById('categoryNameBad').value = getLocalizedValue(category.name, 'bad');
           document.getElementById('categoryNameTr').value = getLocalizedValue(category.name, 'tr');
-          document.getElementById('categoryMenuSection').value = getCategoryMenuSection(category);
           document.getElementById('categoryIcon').value = category.icon || 'fa-solid fa-bowl-food';
           updateCategoryIconPicker();
           document.getElementById('categoryOrder').value = category.order || 1;
@@ -11282,11 +11531,13 @@
           document.getElementById('settingPhone').value = settings.phone || '+964 750 111 2233';
           document.getElementById('settingAddress').value = settings.address || 'Duhok Street, Zakho, Kurdistan Region';
           document.getElementById('settingHours').value = settings.hours || 'Mon–Sun · 10:00 AM – 11:30 PM';
-          document.getElementById('settingDefaultLanguage').value = settings.defaultLanguage || 'ar';
+          document.getElementById('settingDefaultLanguage').value = settings.defaultLanguage || 'en';
           document.getElementById('settingFallbackLanguage').value = settings.fallbackLanguage || 'en';
           document.getElementById('settingInstagram').value = settings.instagram || '@zakhobistro';
           document.getElementById('settingFacebook').value = settings.facebook || '/zakhobistro';
           document.getElementById('settingLogo').value = brandName(settings.logo);
+          document.getElementById('settingWifiName').value = settings.wifiName || '';
+          document.getElementById('settingWifiPassword').value = settings.wifiPassword || '';
         };
 
         // ---- Integration keys (ImgBB + Firebase) stored in localStorage ----
@@ -11450,7 +11701,7 @@
 
         // Resize uploaded images before storing them with their menu item.
         const IMAGE_BUDGET_CHARS = 120000;
-        const IMAGE_PASSES = [[960, 0.82], [800, 0.74], [640, 0.66], [480, 0.58], [360, 0.5]];
+        const IMAGE_PASSES = [[1200, 0.82], [1000, 0.74], [860, 0.66], [720, 0.58], [600, 0.5]];
 
         const encodeImageAt = (img, maxWidth, quality) => {
           const canvas = document.createElement('canvas');
@@ -11464,10 +11715,7 @@
           canvas.width = Math.max(1, width);
           canvas.height = Math.max(1, height);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const webp = canvas.toDataURL('image/webp', quality);
-          return webp.startsWith('data:image/webp;')
-            ? webp
-            : canvas.toDataURL('image/jpeg', quality);
+          return canvas.toDataURL('image/jpeg', quality);
         };
 
         const resizeImage = file => new Promise((resolve, reject) => {
@@ -11573,33 +11821,31 @@
         };
 
         const deleteCategory = categoryId => {
-          const category = state.data.categories.find(item => item.id === categoryId);
           const productsInCategory = state.data.products.filter(item => item.categoryId === categoryId);
           if (productsInCategory.length) {
-            const fallbackCategory = state.data.categories
-              .filter(item => item.id !== categoryId && getCategoryMenuSection(item) === getCategoryMenuSection(category))
-              .sort((a, b) => Number(b.id === 'mains') - Number(a.id === 'mains') || (a.order || 0) - (b.order || 0))[0];
             Swal.fire({
               title: 'Category contains products',
               text: 'Choose how to handle the products inside this category before deleting it.',
               icon: 'question',
               showCancelButton: true,
-              showConfirmButton: Boolean(fallbackCategory),
-              confirmButtonText: fallbackCategory ? `Move items to ${getCategoryName(fallbackCategory)}` : undefined,
               showDenyButton: true,
+              confirmButtonText: 'Move items to Others',
               denyButtonText: 'Delete category and products',
               cancelButtonText: 'Cancel',
             }).then(result => {
               if (result.isDismissed || (!result.isConfirmed && !result.isDenied)) return;
               if (result.isConfirmed) {
-                state.data.products = state.data.products.map(product => product.categoryId === categoryId ? { ...product, categoryId: fallbackCategory.id } : product);
+                state.data.products = state.data.products.map(product => product.categoryId === categoryId ? { ...product, categoryId: 'mains' } : product);
               }
               if (result.isDenied) {
                 state.data.products = state.data.products.filter(item => item.categoryId !== categoryId);
               }
               state.data.categories = state.data.categories.filter(cat => cat.id !== categoryId);
               saveData();
-              refreshAllFromData();
+              renderMenu();
+              renderCategoryTable();
+              renderProductsTable();
+              renderOverviewStats();
               showToast('Category updated', 'The category and product assignments have been updated.', 'success');
             });
             return;
@@ -11617,6 +11863,7 @@
             state.data.categories = state.data.categories.filter(cat => cat.id !== categoryId);
             saveData();
             renderCategoryTable();
+            renderCategoryFilters();
             renderMenu();
             renderOverviewStats();
             showToast('Category deleted', 'The category was removed.', 'success');
@@ -11674,7 +11921,6 @@
           const id = document.getElementById('categoryId').value || `cat-${Date.now()}`;
           const payload = {
             id,
-            menuSection: document.getElementById('categoryMenuSection').value === 'sweet-hookah' ? 'sweet-hookah' : 'main',
             icon: document.getElementById('categoryIcon').value.trim() || 'fa-solid fa-bowl-food',
             visible: document.getElementById('categoryVisible').checked,
             order: Number(document.getElementById('categoryOrder').value || 1),
@@ -11696,6 +11942,7 @@
 
           saveData();
           fillCategorySelect();
+          renderCategoryFilters();
           renderCategoryTable();
           renderMenu();
           renderOverviewStats();
@@ -11712,11 +11959,13 @@
             phone: document.getElementById('settingPhone').value || '+964 750 111 2233',
             address: document.getElementById('settingAddress').value || 'Duhok Street, Zakho, Kurdistan Region',
             hours: document.getElementById('settingHours').value || 'Mon–Sun · 10:00 AM – 11:30 PM',
-            defaultLanguage: document.getElementById('settingDefaultLanguage').value || 'ar',
+            defaultLanguage: document.getElementById('settingDefaultLanguage').value || 'en',
             fallbackLanguage: document.getElementById('settingFallbackLanguage').value || 'en',
             instagram: document.getElementById('settingInstagram').value || '@zakhobistro',
             facebook: document.getElementById('settingFacebook').value || '/zakhobistro',
             logo: document.getElementById('settingLogo').value || 'Golden River',
+            wifiName: document.getElementById('settingWifiName').value || '',
+            wifiPassword: document.getElementById('settingWifiPassword').value || '',
           };
           saveData();
           renderBrandNames();
@@ -11748,6 +11997,10 @@
             purgedLegacyProductCount = 0;
             saveData();
             applyLanguage();
+            renderMenu();
+            renderProductsTable();
+            renderCategoryTable();
+            renderOverviewStats();
             resetProductForm();
             resetCategoryForm();
             populateSettingsForm();
@@ -11866,13 +12119,6 @@
         };
 
         const attachEvents = () => {
-          menuGrid.addEventListener('click', event => {
-            const card = event.target.closest('.product-card');
-            if (!card || Date.now() < suppressProductClickUntil) return;
-            const product = state.data.products.find(item => String(item.id) === card.dataset.productId);
-            openProductModal(product);
-          });
-
           menuSearchToggle.addEventListener('click', () => {
             const isOpen = menuSearchToggle.getAttribute('aria-expanded') === 'true';
             menuSearchToggle.setAttribute('aria-expanded', String(!isOpen));
@@ -11889,7 +12135,7 @@
 
           productSearchInput.addEventListener('input', event => {
             state.searchQuery = event.target.value;
-            scheduleMenuRender();
+            renderMenu();
           });
           productSearchInput.addEventListener('keydown', event => {
             if (event.key === 'Escape') menuSearchToggle.click();
@@ -11938,10 +12184,6 @@
           document.getElementById('resetDemoDataBtn').addEventListener('click', clearMenuData);
           document.getElementById('cancelProductEditBtn').addEventListener('click', resetProductForm);
           document.getElementById('cancelCategoryEditBtn').addEventListener('click', resetCategoryForm);
-          document.getElementById('adminProductCategoryFilter').addEventListener('change', event => {
-            state.adminProductCategoryFilter = event.target.value;
-            renderProductsTable();
-          });
           document.getElementById('productForm').addEventListener('submit', handleProductSubmit);
           document.getElementById('categoryForm').addEventListener('submit', handleCategorySubmit);
           document.getElementById('categoryIcon').addEventListener('input', () => updateCategoryIconPicker(true));
@@ -11979,12 +12221,8 @@
           setPhotoStatus('productImageInput', '');
           setPhotoStatus('categoryImageInput', '');
 
-          document.getElementById('backToMenuSelection').addEventListener('click', () => {
-            if (menuSearchToggle.getAttribute('aria-expanded') === 'true') menuSearchToggle.click();
-            window.showLandingSelector();
-          });
           document.getElementById('backToCategories').addEventListener('click', () => {
-            navigateMenuRoute(getMenuSectionRoute(state.selectedMenuSection));
+            navigateMenuRoute('#menu');
           });
           window.addEventListener('hashchange', handleMenuRouteChange);
           window.addEventListener('popstate', handleMenuRouteChange);
@@ -12121,6 +12359,7 @@
           });
         };
 
+
         const initialize = async () => {
           try {
             localStorage.removeItem('zakho-menu-offline-passhash');
@@ -12161,704 +12400,6 @@
         };
 
         initialize();
-      })();
-    </script>
-
-    <!-- ============================================================
-         Cinematic mountain entrance — landing overlay only.
-         Scroll drives a three.js camera flight toward a mountain,
-         through its arched mouth, into a warm golden interior.
-         Any failure falls back to a painted mountain backdrop; the
-         rest of the site is never touched.
-         ============================================================ -->
-    <script>
-      (function () {
-        'use strict';
-
-        const overlay = document.getElementById('landingOverlay');
-        if (!overlay) return;
-        if (overlay.classList.contains('hidden')) return;
-
-        const ui = document.getElementById('landingUi');
-        const hint = document.getElementById('cinemaHint');
-        const skip = document.getElementById('cinemaSkip');
-        const photo = document.getElementById('cinemaPhoto');
-        const interiorEl = document.getElementById('cinemaInterior');
-        const bloomEl = document.getElementById('cinemaBloom');
-        const lightEl = document.getElementById('cinemaLight');
-        const titleEl = document.getElementById('cinemaTitle');
-        const titleGolden = document.getElementById('cinemaTitleGolden');
-        const titleRiver = document.getElementById('cinemaTitleRiver');
-        const ovationEl = document.getElementById('cinemaOvation');
-        const letterbox = Array.prototype.slice.call(document.querySelectorAll('#cinemaLetterbox span'));
-        const canvas = document.getElementById('cinemaCanvas');
-        if (!ui || !canvas) return;
-
-        const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
-        const sstep = (a, b, x) => {
-          const t = clamp01((x - a) / (b - a || 1e-6));
-          return t * t * (3 - 2 * t);
-        };
-        const lerp = (a, b, t) => a + (b - a) * t;
-
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced) {
-          overlay.classList.add('cinema-static');
-          return;
-        }
-
-        let started = false;
-        let raf = 0;
-        let lastTime = 0;
-        let targetP = 0;
-        let currentP = 0;
-        let revealed = false;
-
-        const maxScroll = () => Math.max(0, overlay.scrollHeight - overlay.clientHeight);
-        // Reading scrollHeight forces a synchronous layout. It only changes
-        // when the runway is re-measured, so the height is cached and the
-        // scroll handler never flushes style work mid-gesture.
-        let maxScrollPx = 0;
-
-        overlay.classList.add('cinema-pending');
-        document.body.classList.add('cinema-landing');
-        ui.inert = true;
-
-        const loadThree = () => new Promise((resolve, reject) => {
-          if (window.THREE) { resolve(window.THREE); return; }
-          const script = document.createElement('script');
-          script.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
-          script.async = true;
-          script.onload = () => (window.THREE ? resolve(window.THREE) : reject(new Error('three.js missing')));
-          script.onerror = () => reject(new Error('three.js failed to load'));
-          document.head.appendChild(script);
-          window.setTimeout(() => reject(new Error('three.js timeout')), 12000);
-        });
-
-        /* ------------------------------------------------------------
-           Deterministic noise helpers
-           ------------------------------------------------------------ */
-        const hash2 = (x, y) => {
-          let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263);
-          h = Math.imul(h ^ (h >>> 13), 1274126177);
-          return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-        };
-        const noise2 = (x, y) => {
-          const xi = Math.floor(x), yi = Math.floor(y);
-          const xf = x - xi, yf = y - yi;
-          const u = xf * xf * (3 - 2 * xf);
-          const v = yf * yf * (3 - 2 * yf);
-          const a = hash2(xi, yi), b = hash2(xi + 1, yi);
-          const c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
-          return lerp(lerp(a, b, u), lerp(c, d, u), v);
-        };
-        const fbm2 = (x, y, oct) => {
-          let s = 0, a = 0.5, n = 0, f = 1;
-          for (let i = 0; i < oct; i++) { s += a * noise2(x * f, y * f); n += a; a *= 0.5; f *= 2.03; }
-          return s / n;
-        };
-        const hash3 = (x, y, z) => {
-          let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 2147483647);
-          h = Math.imul(h ^ (h >>> 13), 1274126177);
-          return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-        };
-        const noise3 = (x, y, z) => {
-          const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-          const xf = x - xi, yf = y - yi, zf = z - zi;
-          const u = xf * xf * (3 - 2 * xf);
-          const v = yf * yf * (3 - 2 * yf);
-          const w = zf * zf * (3 - 2 * zf);
-          const c000 = hash3(xi, yi, zi), c100 = hash3(xi + 1, yi, zi);
-          const c010 = hash3(xi, yi + 1, zi), c110 = hash3(xi + 1, yi + 1, zi);
-          const c001 = hash3(xi, yi, zi + 1), c101 = hash3(xi + 1, yi, zi + 1);
-          const c011 = hash3(xi, yi + 1, zi + 1), c111 = hash3(xi + 1, yi + 1, zi + 1);
-          return lerp(
-            lerp(lerp(c000, c100, u), lerp(c010, c110, u), v),
-            lerp(lerp(c001, c101, u), lerp(c011, c111, u), v),
-            w
-          );
-        };
-
-        /* ------------------------------------------------------------
-           Scene
-           ------------------------------------------------------------ */
-        const buildScene = (THREE) => {
-          const mobile = window.matchMedia('(max-width: 820px)').matches;
-
-          /* The cave itself is the photograph in `.cinema-photo`. Everything
-             below is transparent 3D in front of it: the rock lips, dripstones
-             and rubble that frame the view, so moving through the scene has
-             real parallax and the photo is not just a zooming backdrop. */
-          const scene = new THREE.Scene();
-          const camera = new THREE.PerspectiveCamera(mobile ? 66 : 58, 1, 0.1, 400);
-          const renderer = new THREE.WebGLRenderer({
-            canvas,
-            antialias: false,
-            alpha: true,
-            precision: 'mediump',
-            powerPreference: 'high-performance',
-          });
-          // The 3D layer is only soft foreground rock. Rendering it below
-          // CSS resolution keeps the scroll at full frame rate; the browser
-          // scales it up behind the photograph's grain and glow. Phones get a
-          // further cut: the silhouettes are pure black, so the lower buffer
-          // is invisible, but the fill cost on a phone GPU drops a lot.
-          renderer.setPixelRatio(mobile ? 0.62 : 0.9);
-          renderer.setClearColor(0x000000, 0);
-          renderer.outputEncoding = THREE.sRGBEncoding;
-          renderer.toneMapping = THREE.ACESFilmicToneMapping;
-          renderer.toneMappingExposure = 1.02;
-
-          /* ---------- stone mottle (colour only, no bump: bump on a
-             spherical uv reads as moiré when the rock fills the screen) ---------- */
-          const makeMottle = size => {
-            const c = document.createElement('canvas');
-            c.width = c.height = size;
-            const ctx = c.getContext('2d');
-            const img = ctx.createImageData(size, size);
-            for (let y = 0; y < size; y++) {
-              for (let x = 0; x < size; x++) {
-                const n = fbm2(x * 0.028 + 1.7, y * 0.028 + 4.3, 5);
-                const n2 = fbm2(x * 0.085 + 5.5, y * 0.085 + 2.5, 3);
-                const pit = fbm2(x * 0.21 + 9.1, y * 0.21 + 7.7, 2);
-                const v = clamp01(0.6 + 0.34 * n + 0.16 * n2 - 0.14 * sstep(0.62, 0.86, pit));
-                const i = (y * size + x) * 4;
-                img.data[i] = v * 255;
-                img.data[i + 1] = v * 242;
-                img.data[i + 2] = v * 226;
-                img.data[i + 3] = 255;
-              }
-            }
-            ctx.putImageData(img, 0, 0);
-            const tex = new THREE.CanvasTexture(c);
-            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-            tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-            return tex;
-          };
-
-          const mottle = makeMottle(256);
-          mottle.repeat.set(1.6, 1.6);
-
-          /* ---------- light: the only light source is the mouth ---------- */
-          scene.add(new THREE.HemisphereLight(0x45301f, 0x040302, 0.62));
-          scene.add(new THREE.AmbientLight(0x1c110a, 0.28));
-
-          const mouthKey = new THREE.DirectionalLight(0xffa759, 1.0);
-          mouthKey.position.set(0.14, 0.52, -1);
-          scene.add(mouthKey);
-
-          const mouthBounce = new THREE.PointLight(0xff9a52, 1.5, 240, 1.35);
-          mouthBounce.position.set(0, 4, -64);
-          scene.add(mouthBounce);
-
-          const coolFill = new THREE.DirectionalLight(0x76849c, 0.14);
-          coolFill.position.set(-0.5, -0.2, 1);
-          scene.add(coolFill);
-
-          /* ---------- rock ---------- */
-          // IcosahedronGeometry is non-indexed, so built-in normals are per-face.
-          // Weld equal positions and average their normals for eroded stone.
-          const smoothNormals = geo => {
-            const pos = geo.attributes.position;
-            const nrm = geo.attributes.normal;
-            const acc = new Map();
-            for (let i = 0; i < pos.count; i++) {
-              const k = Math.round(pos.getX(i) * 1000) + ',' + Math.round(pos.getY(i) * 1000) + ',' + Math.round(pos.getZ(i) * 1000);
-              let e = acc.get(k);
-              if (!e) { e = { x: 0, y: 0, z: 0, ids: [] }; acc.set(k, e); }
-              e.x += nrm.getX(i); e.y += nrm.getY(i); e.z += nrm.getZ(i);
-              e.ids.push(i);
-            }
-            acc.forEach(e => {
-              const l = Math.hypot(e.x, e.y, e.z) || 1;
-              const nx = e.x / l, ny = e.y / l, nz = e.z / l;
-              for (let j = 0; j < e.ids.length; j++) nrm.setXYZ(e.ids[j], nx, ny, nz);
-            });
-            nrm.needsUpdate = true;
-          };
-
-          // icosahedra / cones carry no usable uvs; a spherical map lets the
-          // grain bump read as pitted stone instead of a flat silhouette
-          const addSphericalUV = geo => {
-            const pos = geo.attributes.position;
-            const uvs = new Float32Array(pos.count * 2);
-            for (let i = 0; i < pos.count; i++) {
-              const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-              const len = Math.hypot(x, y, z) || 1;
-              uvs[i * 2] = 0.5 + Math.atan2(z, x) / (Math.PI * 2);
-              uvs[i * 2 + 1] = 0.5 + Math.asin(Math.max(-1, Math.min(1, y / len))) / Math.PI;
-            }
-            geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-          };
-
-          const stoneGeo = (seed, detail) => {
-            const geo = new THREE.IcosahedronGeometry(1, detail);
-            const pos = geo.attributes.position;
-            const v = new THREE.Vector3();
-            for (let i = 0; i < pos.count; i++) {
-              v.set(pos.getX(i), pos.getY(i), pos.getZ(i));
-              const f = 0.66 + 0.56 * noise3(v.x * 1.05 + seed, v.y * 1.05, v.z * 1.05 + seed * 2.1);
-              const f2 = 0.84 + 0.3 * noise3(v.x * 3.3, v.y * 3.3 + seed, v.z * 3.3);
-              v.multiplyScalar(f * f2);
-              pos.setXYZ(i, v.x, v.y, v.z);
-            }
-            geo.computeVertexNormals();
-            smoothNormals(geo);
-            addSphericalUV(geo);
-            return geo;
-          };
-
-          // a tapered dripstone: base sits at the ceiling, tip points down
-          const dripGeo = seed => {
-            const geo = new THREE.ConeGeometry(0.5, 1, mobile ? 7 : 10, 6, true);
-            geo.rotateX(Math.PI);
-            geo.translate(0, -0.5, 0);
-            const pos = geo.attributes.position;
-            for (let i = 0; i < pos.count; i++) {
-              const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-              const a = Math.atan2(z, x);
-              const k = 1
-                + 0.34 * (noise3(x * 6 + seed, y * 3.2, z * 6) - 0.5)
-                + 0.13 * (noise3(x * 15, y * 9 + seed, z * 15) - 0.5);
-              pos.setXYZ(i, x * k, y + 0.02 * Math.sin(a * 3 + y * 7), z * k);
-            }
-            geo.computeVertexNormals();
-            smoothNormals(geo);
-            addSphericalUV(geo);
-            return geo;
-          };
-
-          const stoneMat = new THREE.MeshLambertMaterial({
-            color: 0x0b0704,
-            map: mottle,
-          });
-
-          // near-camera rock reads as a silhouette in the photograph, so the
-          // framing masses stay unlit; only the dripstones catch the mouth light
-          const silhouetteMat = new THREE.MeshBasicMaterial({
-            color: 0x010101,
-            map: mottle,
-          });
-
-          /* ---------- framing rocks, anchored to the screen ----------
-             nx / ny are screen fractions (1 = right / top edge), depth is
-             metres in front of the resting camera, rw / rh are radii in
-             half-screen units. layout() keeps them pinned to the edges at
-             any aspect ratio. */
-          const CAM_Z = 6;
-          const frame = [];
-
-          const placeStone = (seed, detail, nx, ny, depth, rw, rh, rot) => {
-            // One detail level lower on phones: framing rock is a black
-            // silhouette, and the extra triangles cost more than they show.
-            const level = mobile && detail > 1 ? detail - 1 : detail;
-            const mesh = new THREE.Mesh(stoneGeo(seed, level), silhouetteMat);
-            mesh.userData.frame = { nx, ny, depth, rw, rh };
-            if (rot) mesh.rotation.set(rot[0], rot[1], rot[2]);
-            scene.add(mesh);
-            frame.push(mesh);
-          };
-
-          const placeDrip = (seed, nx, depth, length, width, rot) => {
-            const mesh = new THREE.Mesh(dripGeo(seed), stoneMat);
-            mesh.userData.frame = { nx, ny: 1.02, depth, rw: width, rh: length };
-            if (rot) mesh.rotation.set(rot[0], rot[1], rot[2]);
-            scene.add(mesh);
-            frame.push(mesh);
-          };
-
-          // hanging teeth on the left, as in the photograph
-          placeDrip(3, -0.82, 16, 0.5, 0.17, [0.03, 0.4, 0.07]);
-          placeDrip(5, -0.64, 13, 0.32, 0.12, [0, -0.2, 0.03]);
-          placeDrip(7, -1.08, 19, 0.58, 0.19, [0.04, 0.9, 0.09]);
-          placeDrip(11, -0.5, 17, 0.2, 0.08, [0, 0.1, 0.02]);
-          // ...and a lighter set on the right
-          placeDrip(13, 0.84, 15, 0.4, 0.13, [0.02, -0.5, -0.06]);
-          placeDrip(17, 0.93, 20, 0.55, 0.17, [0.03, 0.2, -0.08]);
-          placeDrip(19, 0.6, 12, 0.2, 0.07, [0, 0.3, 0.02]);
-
-          // ceiling shoulder above the opening
-          placeStone(23, 3, -0.1, 1.2, 25, 0.45, 0.24, [0.2, 0.4, 0]);
-          placeStone(29, 3, 0.5, 1.19, 21, 0.34, 0.22, [0.1, 1.1, 0]);
-
-          // thin wall slivers, pushed almost out of frame and broken into
-          // overlapping crags so their edge never reads as one smooth lobe
-          placeStone(31, 3, -1.44, 0.34, 24, 0.52, 0.62, [0.1, 0.5, 0.2]);
-          placeStone(32, 3, -1.5, 0.02, 19, 0.48, 0.58, [0.3, 1.1, 0.1]);
-          placeStone(33, 3, -1.38, -0.3, 16, 0.42, 0.52, [0.2, 0.4, 0.3]);
-          placeStone(34, 3, -1.52, -0.62, 13, 0.4, 0.5, [0.2, 1.4, 0.1]);
-          placeStone(37, 3, 1.46, 0.3, 24, 0.52, 0.62, [0, -0.7, -0.15]);
-          placeStone(38, 3, 1.52, -0.02, 19, 0.48, 0.58, [0.2, 0.7, -0.2]);
-          placeStone(39, 3, 1.4, -0.32, 16, 0.42, 0.52, [0, 1.2, -0.1]);
-          placeStone(40, 3, 1.54, -0.64, 13, 0.4, 0.5, [0.1, 0.8, 0]);
-
-          // a lip of broken rubble at the water line
-          placeStone(47, 3, -1.02, -1.24, 13, 0.46, 0.32, [0.4, 0.2, 0.1]);
-          placeStone(48, 3, -0.62, -1.3, 16, 0.5, 0.34, [0.2, 1.3, 0.1]);
-          placeStone(49, 3, -0.18, -1.34, 21, 0.52, 0.36, [0.3, 0.6, 0]);
-          placeStone(50, 3, 0.28, -1.32, 17, 0.46, 0.32, [0.1, 1.6, -0.1]);
-          placeStone(51, 3, 0.72, -1.28, 14, 0.46, 0.3, [0.2, 0.4, 0]);
-          placeStone(52, 3, 1.08, -1.22, 12, 0.4, 0.28, [0.3, 1.1, 0.1]);
-          // near dark shoulders in the bottom corners for depth
-          placeStone(61, 2, -1.18, -1.02, 9, 0.38, 0.38, [0.3, 0.2, 0.2]);
-          placeStone(67, 2, 1.18, -1.0, 9, 0.38, 0.38, [0.1, 1.2, -0.1]);
-
-          const layout = () => {
-            const tanH = Math.tan((camera.fov * Math.PI) / 360);
-            for (let i = 0; i < frame.length; i++) {
-              const mesh = frame[i];
-              const f = mesh.userData.frame;
-              const hh = tanH * f.depth;
-              const hw = hh * camera.aspect;
-              // horizontal radius rides the width, so portrait phones keep the
-              // crags pinned to the edges instead of swallowing the frame
-              const sx = f.rw * hw * 0.625;
-              mesh.position.set(f.nx * hw, f.ny * hh, CAM_Z - f.depth);
-              mesh.scale.set(sx, f.rh * hh, sx);
-            }
-          };
-
-          /* ---------- dust caught in the light ---------- */
-          const dustCount = mobile ? 24 : 100;
-          const dustGeo = new THREE.BufferGeometry();
-          const dustPos = new Float32Array(dustCount * 3);
-          for (let i = 0; i < dustCount; i++) {
-            dustPos[i * 3] = (Math.random() - 0.5) * 26;
-            dustPos[i * 3 + 1] = (Math.random() - 0.5) * 18;
-            dustPos[i * 3 + 2] = CAM_Z - 7 - Math.random() * 38;
-          }
-          dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-          const moteC = document.createElement('canvas');
-          moteC.width = moteC.height = 32;
-          const moteCtx = moteC.getContext('2d');
-          const moteGrad = moteCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
-          moteGrad.addColorStop(0, 'rgba(255,246,226,1)');
-          moteGrad.addColorStop(0.4, 'rgba(255,226,184,0.5)');
-          moteGrad.addColorStop(1, 'rgba(255,210,150,0)');
-          moteCtx.fillStyle = moteGrad;
-          moteCtx.fillRect(0, 0, 32, 32);
-          const moteTex = new THREE.CanvasTexture(moteC);
-          const dustMat = new THREE.PointsMaterial({
-            color: 0xffd2a2,
-            map: moteTex,
-            size: mobile ? 0.16 : 0.2,
-            sizeAttenuation: true,
-            transparent: true,
-            opacity: 0.28,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-          });
-          const dust = new THREE.Points(dustGeo, dustMat);
-          scene.add(dust);
-
-          /* ---------- camera ---------- */
-          const easeFlight = p => 0.62 * p + 0.38 * (p * p * (3 - 2 * p));
-
-          const poseAt = p => {
-            const e = easeFlight(clamp01(p));
-            return {
-              x: 0.7 * Math.sin(p * 2.2),
-              y: 0.3 + 0.5 * e + 0.12 * Math.sin(p * 3.1),
-              z: CAM_Z - 4.6 * e,
-            };
-          };
-
-          const applyPose = p => {
-            const pose = poseAt(p);
-            camera.position.set(pose.x, pose.y, pose.z);
-            camera.lookAt(pose.x * 0.35, pose.y + 0.45, pose.z - 60);
-          };
-
-          const resize = () => {
-            const w = overlay.clientWidth || window.innerWidth;
-            const h = overlay.clientHeight || window.innerHeight;
-            renderer.setSize(w, h, false);
-            camera.aspect = w / Math.max(1, h);
-            camera.updateProjectionMatrix();
-            layout();
-          };
-          resize();
-
-          const render = p => {
-            applyPose(p);
-            renderer.render(scene, camera);
-          };
-
-          return { render, resize, applyPose, camera, renderer, scene };
-        };
-
-        /* ------------------------------------------------------------
-           Scroll wiring
-           ------------------------------------------------------------ */
-        const start = () => {
-          if (started) return;
-          started = true;
-
-          // The 3D foreground is optional: the walk below runs on the photo
-          // alone, and the scene is slotted in when three.js is ready.
-          let engine = null;
-
-          // Phones follow the finger more tightly (still eased, never jumpy),
-          // so the walk does not feel like it is trailing the gesture.
-          const isPhone = window.matchMedia('(max-width: 820px)').matches;
-          let titleViewportWidth = overlay.clientWidth || window.innerWidth;
-          const follow = isPhone ? 11.5 : 7.5;
-
-          // Writing the same opacity to a full-screen layer every frame still
-          // costs a style recalc, so each layer is only touched when its
-          // value actually moves.
-          const styleCache = new WeakMap();
-          const setStyle = (el, prop, value) => {
-            if (!el) return;
-            let seen = styleCache.get(el);
-            if (!seen) { seen = {}; styleCache.set(el, seen); }
-            if (seen[prop] === value) return;
-            seen[prop] = value;
-            if (prop.startsWith('--')) el.style.setProperty(prop, value);
-            else el.style[prop] = value;
-          };
-          let uiShown = -1;
-          let uiInert = false;
-
-          const updateUI = p => {
-            // The landing choices only exist on the far side of the light:
-            // scroll through the white glow first, then the section appears.
-            const uiA = sstep(0.965, 0.995, p);
-            if (uiA !== uiShown) {
-              uiShown = uiA;
-              setStyle(ui, 'opacity', String(uiA));
-              setStyle(ui, 'transform', `translate3d(0, ${(1 - uiA) * 24}px, 0)`);
-              overlay.style.setProperty('--cinema-ui', String(uiA));
-            }
-
-            // The photograph is the cave: scrolling walks us into its mouth,
-            // through the light, and out of the cave. Only the transform is
-            // animated here so the whole layer stays on the GPU.
-            if (photo) {
-              const zoom = 1.1 + 0.55 * Math.pow(p, 1.45) + 1.25 * sstep(0.76, 0.995, p);
-              const lift = -4 * sstep(0.15, 1, p);
-              setStyle(photo, 'transform', `translate3d(0, ${lift.toFixed(2)}%, 0) scale(${zoom.toFixed(4)})`);
-            }
-
-            // The logo-style title rises out of the cave in 3D, separates into
-            // two tilted gold faces, then rejoins on the way back. The metallic
-            // highlight travels in the opposite direction on each word.
-            const titleEnter = sstep(0.16, 0.34, p);
-            const titleExit = sstep(0.72, 0.82, p);
-            const titlePose = titleEnter * (1 - titleExit);
-            const titleA = sstep(0.2, 0.34, p) * (1 - titleExit);
-            const titleSplit = sstep(0.3, 0.58, p) * titlePose;
-            const titleSpread = isPhone ? (titleViewportWidth < 420 ? 4.2 : 5.5) : 8.2;
-            const titleShift = titleSpread * titleSplit;
-            const titleDepth = 34 * titlePose;
-            const titleLift = 18 * (1 - titleEnter) - 8 * titleExit;
-            const titleTiltX = -52 * (1 - titleEnter) + 12 * titleExit * (1 - titleExit);
-            const titleTurn = (8 + 9 * titleSplit) * titlePose;
-            const titleScale = 0.82 + 0.18 * titleEnter - 0.08 * titleExit;
-            const titleShine = sstep(0.18, 0.78, p);
-
-            setStyle(titleEl, 'opacity', String(titleA));
-            setStyle(titleGolden, 'transform', `translate3d(${-titleShift.toFixed(2)}vw, ${titleLift.toFixed(2)}px, ${titleDepth.toFixed(2)}px) rotateX(${titleTiltX.toFixed(2)}deg) rotateY(${titleTurn.toFixed(2)}deg) rotateZ(${(-1.8 * titleSplit).toFixed(2)}deg) scale(${titleScale.toFixed(4)})`);
-            setStyle(titleRiver, 'transform', `translate3d(${titleShift.toFixed(2)}vw, ${titleLift.toFixed(2)}px, ${titleDepth.toFixed(2)}px) rotateX(${titleTiltX.toFixed(2)}deg) rotateY(${(-titleTurn).toFixed(2)}deg) rotateZ(${(1.8 * titleSplit).toFixed(2)}deg) scale(${titleScale.toFixed(4)})`);
-            setStyle(titleGolden, '--cinema-shine', `${lerp(15, 85, titleShine).toFixed(1)}% 50%`);
-            setStyle(titleRiver, '--cinema-shine', `${lerp(85, 15, titleShine).toFixed(1)}% 50%`);
-
-            setStyle(interiorEl, 'opacity', String(sstep(0.9, 0.975, p)));
-            if (!isPhone) {
-              setStyle(bloomEl, 'opacity', String(sstep(0.5, 0.9, p) * (1 - 0.45 * sstep(0.95, 1, p))));
-            }
-            if (lightEl) {
-              // Fill the screen with white light around p≈0.95, then let it
-              // ease back so the landing sits in the glow of the cave mouth.
-              const lightIn = sstep(0.8, 0.94, p);
-              const lightOut = sstep(0.955, 1, p);
-              setStyle(lightEl, 'opacity', String(lightIn * (1 - 0.62 * lightOut)));
-            }
-            if (ovationEl) setStyle(ovationEl, 'opacity', String(0.94 * sstep(0.93, 0.985, p)));
-
-            // melt the 3D silhouettes into bokeh as the landing takes over
-            // (opacity only - a per-frame blur filter on a full-screen canvas
-            // is very expensive and was dropping frames on scroll)
-            const soft = sstep(0.88, 0.985, p);
-            if (!isPhone) setStyle(canvas, 'opacity', String(1 - 0.9 * soft));
-
-            // The scene stays: the last frame of the cave is the backdrop
-            // the landing choices sit on. It is hidden with the overlay.
-            const bars = 1 - sstep(0.87, 0.99, p);
-            letterbox.forEach(bar => setStyle(bar, 'transform', `scaleY(${bars})`));
-
-            setStyle(hint, 'opacity', String(1 - sstep(0.012, 0.075, p)));
-            if (skip) {
-              const skipA = 1 - sstep(0.8, 0.9, p);
-              setStyle(skip, 'opacity', String(skipA));
-              const pe = skipA < 0.05 ? 'none' : 'auto';
-              if (skip.style.pointerEvents !== pe) skip.style.pointerEvents = pe;
-              const ti = skipA < 0.05 ? -1 : 0;
-              if (skip.tabIndex !== ti) skip.tabIndex = ti;
-            }
-
-            const wantInert = uiA < 0.55;
-            if (wantInert !== uiInert) { uiInert = wantInert; ui.inert = wantInert; }
-
-            if (uiA > 0.4 && !revealed) {
-              revealed = true;
-              overlay.classList.add('cinema-revealed');
-            } else if (uiA < 0.04 && revealed) {
-              revealed = false;
-              overlay.classList.remove('cinema-revealed');
-            }
-          };
-
-          const applyAll = p => {
-            if (engine) engine.render(p);
-            updateUI(p);
-          };
-
-          const frame = time => {
-            raf = 0;
-            const dt = Math.min(0.05, (time - (lastTime || time)) / 1000);
-            lastTime = time;
-            const k = 1 - Math.exp(-dt * follow);
-            currentP += (targetP - currentP) * k;
-            if (Math.abs(targetP - currentP) < 0.0005) currentP = targetP;
-            applyAll(currentP);
-            if (Math.abs(targetP - currentP) > 0.0005 && !document.hidden) {
-              raf = window.requestAnimationFrame(frame);
-            }
-          };
-
-          const kick = () => {
-            if (!raf) raf = window.requestAnimationFrame(frame);
-          };
-
-          const readScroll = () => {
-            targetP = maxScrollPx > 0 ? clamp01(overlay.scrollTop / maxScrollPx) : 1;
-          };
-
-          // Phones shift the layout viewport when the URL bar collapses and
-          // fire `resize` mid-gesture. Rebuilding the WebGL buffer and the
-          // 300vh runway at that moment is what made the walk jump and stall
-          // on mobile, so small height shifts are ignored and the runway is
-          // pinned in pixels once.
-          const trackEl = document.getElementById('cinemaTrack');
-          let vw = 0, vh = 0;
-          const fitViewport = force => {
-            const w = overlay.clientWidth || window.innerWidth;
-            const h = overlay.clientHeight || window.innerHeight;
-            if (!force && vw && w === vw && h === vh) return;
-            // The runway follows the viewport so the walk always ends at p=1,
-            // but rebuilding the WebGL buffer is skipped for small height
-            // shifts (a phone's URL bar); that stall is what read as lag.
-            const gpuResize = force || !vw || Math.abs(w - vw) > 2 || Math.abs(h - vh) > 140;
-            vw = w; vh = h;
-            titleViewportWidth = w;
-            if (trackEl) trackEl.style.height = Math.round(h * 3) + 'px';
-            maxScrollPx = maxScroll();
-            if (gpuResize && engine) engine.resize();
-          };
-
-          overlay.addEventListener('scroll', () => { readScroll(); kick(); }, { passive: true });
-
-          window.addEventListener('resize', () => {
-            fitViewport(false);
-            readScroll();
-            kick();
-          });
-
-          window.addEventListener('orientationchange', () => {
-            window.setTimeout(() => {
-              fitViewport(true);
-              readScroll();
-              kick();
-            }, 180);
-          });
-
-          document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) { lastTime = 0; kick(); }
-          });
-
-          skip.addEventListener('click', () => {
-            overlay.scrollTo({ top: maxScroll(), behavior: 'smooth' });
-          });
-
-          const observer = new MutationObserver(() => {
-            if (overlay.classList.contains('hidden')) {
-              document.body.classList.remove('cinema-landing');
-              if (raf) { cancelAnimationFrame(raf); raf = 0; }
-              observer.disconnect();
-            }
-          });
-          observer.observe(overlay, { attributes: true, attributeFilter: ['class'] });
-
-          window.resetLandingCinema = () => {
-            observer.observe(overlay, { attributes: true, attributeFilter: ['class'] });
-            fitViewport(false);
-            overlay.scrollTop = 0;
-            readScroll();
-            lastTime = 0;
-            kick();
-          };
-
-          // Land at the mouth of the cave every time, then reveal the WebGL layer.
-          fitViewport(true);
-          overlay.scrollTop = 0;
-          readScroll();
-          currentP = targetP;
-          lastTime = 0;
-          applyAll(currentP);
-
-          // Paint the glow layers once now, invisibly, so their first real
-          // appearance during the opening gesture doesn't rasterize a
-          // full-screen gradient in the middle of the scroll.
-          const warmLayers = [interiorEl, lightEl, ovationEl, bloomEl].filter(Boolean);
-          warmLayers.forEach(el => { el.style.opacity = '0.004'; });
-          let warmFrames = 2;
-          const cool = () => {
-            if (--warmFrames > 0) { window.requestAnimationFrame(cool); return; }
-            warmLayers.forEach(el => { el.style.opacity = '0'; });
-          };
-          window.requestAnimationFrame(cool);
-
-          overlay.classList.remove('cinema-pending');
-          overlay.classList.add('cinema-on');
-          skip.tabIndex = 0;
-
-          // Slot the 3D rock in once it exists, without touching the scroll
-          // position, so a slow CDN never freezes or snaps the walk.
-          return {
-            attach: next => {
-              engine = next;
-              if (!engine) return;
-              engine.resize();
-              maxScrollPx = maxScroll();
-              applyAll(currentP);
-              overlay.classList.add('cinema-canvas-ready');
-            },
-          };
-        };
-
-        const intro = start();
-
-        // The walk is the photograph plus CSS glow, so it responds on the
-        // first frame. three.js only adds the foreground rock; if it is slow
-        // or blocked, the cave still walks and the landing still arrives.
-        // Phones take the photo walk only. At phone width the 3D rock is a
-        // black silhouette on black cave wall - it barely registers - while
-        // dropping it removes a CDN download, a WebGL context and a
-        // full-screen transparent composite from every scroll frame.
-        if (!window.matchMedia('(max-width: 820px)').matches) {
-          loadThree()
-            .then(THREE => {
-              try {
-                intro.attach(buildScene(THREE));
-              } catch (error) {
-                console.warn('[Golden River] Foreground 3D unavailable, photo walk only:', error);
-              }
-            })
-            .catch(error => {
-              console.warn('[Golden River] three.js unavailable, photo walk only:', error);
-            });
-        }
       })();
     </script>
   </body>
