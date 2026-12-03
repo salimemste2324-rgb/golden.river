@@ -2707,6 +2707,7 @@
         overflow: hidden;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
+        line-clamp: 2;
       }
 
       body:not(.admin-mode) .product-price {
@@ -2795,6 +2796,7 @@
         overflow: hidden;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
+        line-clamp: 2;
       }
 
       body:not(.admin-mode) .product-meta {
@@ -3184,6 +3186,7 @@
         overflow: hidden;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
+        line-clamp: 2;
       }
 
       .category-detail .category-back {
@@ -3611,9 +3614,8 @@
           align-items: flex-start;
           flex-direction: column;
         }
-      }
 
-      .modal-dialog {
+        .modal-dialog {
           margin: 10px;
         }
 
@@ -9609,6 +9611,7 @@
         let cloudMigrationInProgress = false;
         let cloudConnectTimer = null;
         let lastAppliedCloudSignature = '';
+        let remoteMenuRenderedOnce = false;
 
         const cloudCollectionPath = field => `${window.MENU_DOC_PATH}/${field}`;
         const cloudItemKey = item => encodeURIComponent(String(item.id));
@@ -9639,11 +9642,22 @@
             });
           }
           applyingRemote = true;
+          const hadProductImages = state.data.products.some(product => product && product.image);
           state.data = getParsedData(mergedRemote);
           lastAppliedCloudSignature = signature;
           writeLocalMenu(state.data);
           reconcileLedger(remoteData);
-          refreshAllFromData();
+          // Customers get a frozen menu: remote updates still refresh the stored
+          // data, but the visible menu only re-renders for the first cloud apply,
+          // while the landing screen is up, or when product photos first arrive.
+          const landingOverlay = document.getElementById('landingOverlay');
+          const menuCurrentlyOpen = Boolean(landingOverlay && landingOverlay.classList.contains('hidden'));
+          const imagesJustArrived = !hadProductImages
+            && state.data.products.some(product => product && product.image);
+          if (state.adminLoggedIn || !remoteMenuRenderedOnce || !menuCurrentlyOpen || imagesJustArrived) {
+            remoteMenuRenderedOnce = true;
+            refreshAllFromData();
+          }
           applyingRemote = false;
         };
 
@@ -12250,6 +12264,20 @@
           };
           attachCategorySwipe(categoryDetail);
           attachCategorySwipe(menuGrid);
+
+          menuGrid.addEventListener('click', event => {
+            const card = event.target.closest('.product-card');
+            if (!card || Date.now() < suppressProductClickUntil) return;
+            const product = state.data.products.find(item => item.id === card.dataset.productId);
+            openProductModal(product);
+          });
+
+          const backToMenuSelectionBtn = document.getElementById('backToMenuSelection');
+          if (backToMenuSelectionBtn) {
+            backToMenuSelectionBtn.addEventListener('click', () => {
+              if (window.showLandingSelector) window.showLandingSelector();
+            });
+          }
 
           categoryFilters.addEventListener('scroll', () => {
             requestAnimationFrame(updateCategorySliderControls);
