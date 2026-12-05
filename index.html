@@ -33,18 +33,6 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            boxShadow: {
-              soft: '0 20px 50px rgba(15, 23, 42, 0.15)',
-            },
-          },
-        },
-      };
-    </script>
     <style>
       :root {
         --bg: #f7f1ea;
@@ -7117,8 +7105,8 @@
   <body class="ltr">
     <!-- Landing Page Overlay -->
     <div id="landingOverlay" class="landing-overlay">
-      <video class="landing-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-        <source src="bg-intro.mp4" type="video/mp4" />
+      <video id="landingBgVideo" class="landing-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="hero%20bg.MP4" type="video/mp4" />
       </video>
       <div class="landing-ui" id="landingUi">
       <!-- Top Header -->
@@ -10972,7 +10960,23 @@
           const languageMenu = document.getElementById('landingLanguageMenu');
           const languageOptions = [...languageMenu.querySelectorAll('.landing-language-option')];
           const cafeLogo = document.getElementById('cafeLogo');
+          const landingBgVideo = document.getElementById('landingBgVideo');
           let isOpeningMenu = false;
+
+          const syncLandingBgVideo = () => {
+            if (!landingBgVideo) return;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const dataSaver = Boolean(navigator.connection && navigator.connection.saveData);
+            if (overlay.classList.contains('hidden') || document.hidden || reducedMotion || dataSaver) {
+              landingBgVideo.pause();
+              return;
+            }
+            const playPromise = landingBgVideo.play();
+            if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+          };
+          new MutationObserver(syncLandingBgVideo).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+          document.addEventListener('visibilitychange', syncLandingBgVideo);
+          syncLandingBgVideo();
 
           const showLogoFallback = () => {
             cafeLogo.hidden = true;
